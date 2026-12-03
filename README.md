@@ -167,6 +167,13 @@ npx serve .
 
 ## 📁 Estrutura do Projeto
 
+As topologias são simulações locais, não configurações aplicadas a
+dispositivos reais. **Salvar no Navegador** vincula a topologia à origem e
+ao perfil usados; limpar os dados do site pode apagar esse estado. Use
+**Exportar Arquivo JSON** para guardar uma cópia e **Importar Arquivo JSON**
+para restaurá-la em outro navegador. Não inclua credenciais ou dados de
+redes reais em topologias compartilhadas.
+
 ```
 Projeto-cisco-redes/
 ├── index.html                  # Aplicação completa (SPA autossuficiente)
