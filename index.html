@@ -2426,11 +2426,22 @@
                 if (recordHistory) HistoryManager.push();
             },
             save() {
-                localStorage.setItem('wpt_switchlab_enterprise_v3', this.serialize());
+                try {
+                    localStorage.setItem('wpt_switchlab_enterprise_v3', this.serialize());
+                } catch {
+                    Toast.show('Não foi possível salvar no navegador. Use a exportação JSON.', 'error');
+                    return;
+                }
                 Toast.show('Topologia salva no armazenamento local.', 'success');
             },
             load() {
-                const dataStr = localStorage.getItem('wpt_switchlab_enterprise_v3');
+                let dataStr;
+                try {
+                    dataStr = localStorage.getItem('wpt_switchlab_enterprise_v3');
+                } catch {
+                    Toast.show('Armazenamento local indisponível. Use a importação JSON.', 'error');
+                    return;
+                }
                 if (!dataStr) return Toast.show('Nenhuma topologia salva encontrada.', 'warning');
                 showModal('Carregar Topologia', 'Isso substituirá a topologia atual na tela. Deseja continuar?', 'confirm', () => {
                     try {
