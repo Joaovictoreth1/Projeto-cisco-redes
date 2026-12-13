@@ -50,8 +50,8 @@ button:disabled { cursor: default; }
 .lab-viewport-controls { background: var(--base); padding: .3rem var(--pad); border-bottom: 1px solid var(--line); }
 .lab-viewport-controls button { min-height: 1.9rem; }
 .lab-board-label { margin-inline-start: auto; color: var(--muted); font: .75rem/1.1 var(--mono); text-align: end; text-transform: uppercase; letter-spacing: .05em; }
-.lab-frame { display: flex; flex: 1 1 0; position: relative; min-height: 9rem; overflow: hidden; }
-#workspace { touch-action: none; background-color: var(--board); background-image: radial-gradient(ellipse, #233b33 0%, transparent 75%), linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); }
+.lab-frame { display: flex; flex: 1 1 0; position: relative; min-height: 9rem; overflow: clip; }
+#workspace { overflow: clip; touch-action: none; background-color: var(--board); background-image: radial-gradient(ellipse, #233b33 0%, transparent 75%), linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); }
 #workspace:focus-visible { outline-offset: -3px; }
 .device { pointer-events: auto; padding: 0; }
 .device-icon-wrapper, .device:hover .device-icon-wrapper { background: var(--deck); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 4px 9px rgb(0 0 0 / .35); }

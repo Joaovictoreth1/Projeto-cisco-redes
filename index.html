@@ -375,7 +375,7 @@
     </div>
 
     <div class="lab-frame">
-        <main id="workspace" class="flex-1 relative overflow-hidden" aria-label="Área de topologia" tabindex="0">
+        <main id="workspace" class="flex-1 relative" aria-label="Área de topologia" tabindex="0">
             <div id="canvas-stage">
                 <div id="zones-layer" class="absolute top-0 left-0 w-[4000px] h-[4000px] z-5"></div>
                 <svg id="cables-layer" class="absolute top-0 left-0 w-[4000px] h-[4000px] z-10 overflow-visible"></svg>
@@ -2634,16 +2634,6 @@
             });
         }
 
-        document.getElementById('workspace').addEventListener('scroll', e => {
-            const ws = e.currentTarget;
-            if (!ws.scrollLeft && !ws.scrollTop) return;
-            State.viewport.x -= ws.scrollLeft;
-            State.viewport.y -= ws.scrollTop;
-            ws.scrollLeft = 0;
-            ws.scrollTop = 0;
-            ViewportManager.apply();
-        });
-
         // Atalhos de Teclado
         window.addEventListener('keydown', e => {
             if (document.getElementById('custom-modal').open || e.target.matches('select, textarea')) return;
@@ -2663,6 +2653,21 @@
 
         // Interação com o Workspace
         const workspaceEl = document.getElementById('workspace');
+
+        workspaceEl.addEventListener('focusin', e => {
+            if (!e.target.matches('.device')) return;
+            const view = workspaceEl.getBoundingClientRect();
+            const node = e.target.getBoundingClientRect();
+            const outside = node.right <= view.left || node.left >= view.right ||
+                node.bottom <= view.top || node.top >= view.bottom;
+            if (!outside && !e.target.matches(':focus-visible')) return;
+            const dx = Math.max(0, view.left - node.left) + Math.min(0, view.right - node.right);
+            const dy = Math.max(0, view.top - node.top) + Math.min(0, view.bottom - node.bottom);
+            if (!dx && !dy) return;
+            State.viewport.x += dx;
+            State.viewport.y += dy;
+            ViewportManager.apply();
+        });
 
         workspaceEl.addEventListener('wheel', e => {
             e.preventDefault();
