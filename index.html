@@ -2630,6 +2630,16 @@
             });
         }
 
+        document.getElementById('workspace').addEventListener('scroll', e => {
+            const ws = e.currentTarget;
+            if (!ws.scrollLeft && !ws.scrollTop) return;
+            State.viewport.x -= ws.scrollLeft;
+            State.viewport.y -= ws.scrollTop;
+            ws.scrollLeft = 0;
+            ws.scrollTop = 0;
+            ViewportManager.apply();
+        });
+
         // Atalhos de Teclado
         window.addEventListener('keydown', e => {
             if (document.getElementById('custom-modal').open || e.target.matches('select, textarea')) return;
