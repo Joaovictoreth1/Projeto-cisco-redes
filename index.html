@@ -2473,6 +2473,10 @@
                 State.links = [];
                 State.zones = [];
                 State.deviceCounter = 1;
+                State.cableSourceDevice = null;
+                State.cableSourcePortIdx = null;
+                document.getElementById('drawing-cable').classList.add('hidden');
+                PortPicker.hide();
                 PropertiesManager.close();
                 NetworkLogger.clear();
 
@@ -2615,6 +2619,10 @@
                 State.links = [];
                 State.zones = [];
                 State.deviceCounter = 1;
+                State.cableSourceDevice = null;
+                State.cableSourcePortIdx = null;
+                document.getElementById('drawing-cable').classList.add('hidden');
+                PortPicker.hide();
                 PropertiesManager.close();
                 NetworkLogger.clear();
                 HistoryManager.push();
