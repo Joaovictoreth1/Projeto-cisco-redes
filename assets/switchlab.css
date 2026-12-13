@@ -16,6 +16,14 @@
 body.lab { height: 100vh; height: 100dvh; min-height: 22rem; background: var(--base); color: var(--text); touch-action: auto; overflow: auto; }
 button, select { cursor: pointer; }
 button:disabled { cursor: default; }
+:is(.ph, .ph-fill) {
+    display: inline-flex;
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    align-items: center;
+    justify-content: center;
+}
 :is(button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--amber) !important; outline-offset: 2px; }
 .lab-header, .lab-console, .lab-dock { flex: none; padding-inline: var(--pad); }
 .lab-header { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.15rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }

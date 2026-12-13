@@ -352,7 +352,7 @@
 
         <div class="lab-status" role="status">
             <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0" id="status-dot"></span>
-            <span id="tool-status">Modo seleção</span>
+            <span id="tool-status">Modo Seleção / Mover</span>
         </div>
     </div>
 
@@ -1824,7 +1824,7 @@
                 }
             },
 
-            createLink(dev1, dev2, type = 'auto', forcedIdx1 = null, forcedIdx2 = null) {
+            createLink(dev1, dev2, type = 'auto', forcedIdx1 = null, forcedIdx2 = null, refresh = true) {
                 if (State.links.some(l => (l.sourceId === dev1.id && l.targetId === dev2.id) || (l.sourceId === dev2.id && l.targetId === dev1.id))) {
                     return Toast.show('Já existe um enlace físico entre esses dispositivos.', 'warning');
                 }
@@ -1841,6 +1841,7 @@
                 dev2.interfaces[idx2].connectedTo = linkId;
                 
                 State.links.push({ id: linkId, sourceId: dev1.id, srcIntf: idx1, targetId: dev2.id, tgtIntf: idx2, type: type });
+                if (!refresh) return;
                 SoundFX.play('connect');
                 this.drawLinks();
                 HistoryManager.push();
@@ -2465,7 +2466,6 @@
                 reader.readAsText(file);
             },
             loadPreset(presetKey) {
-                ViewportManager.reset();
                 document.getElementById('devices-layer').innerHTML = '';
                 document.getElementById('cables-layer').innerHTML = '';
                 document.getElementById('zones-layer').innerHTML = '';
@@ -2479,6 +2479,8 @@
                 const baseH = Math.max(window.innerHeight - 180, 520);
                 const baseW = Math.max(window.innerWidth, 760);
                 const cx = baseW / 2;
+                const connect = (source, target, type, sourcePort, targetPort) =>
+                    NetworkEngine.createLink(source, target, type, sourcePort, targetPort, false);
 
                 if (presetKey === 'default') {
                     const z1 = { id: 'zone_1', title: 'LAN Corporativa — 192.168.1.0/24', x: cx - 30, y: baseH * 0.36, w: 410, h: baseH * 0.52 };
@@ -2497,10 +2499,10 @@
                     srv.interfaces[0].ip = '192.168.1.100'; srv.gateway = '192.168.1.1';
 
                     [cld, r1, sw1, pc1, srv].forEach(d => { State.devices.push(d); NetworkEngine.renderDevice(d); NetworkEngine.updateDeviceDOM(d); });
-                    NetworkEngine.createLink(cld, r1, 'fiber', 0, 0);
-                    NetworkEngine.createLink(r1, sw1, 'straight', 1, 0);
-                    NetworkEngine.createLink(sw1, pc1, 'straight', 1, 0);
-                    NetworkEngine.createLink(sw1, srv, 'straight', 2, 0);
+                    connect(cld, r1, 'fiber', 0, 0);
+                    connect(r1, sw1, 'straight', 1, 0);
+                    connect(sw1, pc1, 'straight', 1, 0);
+                    connect(sw1, srv, 'straight', 2, 0);
                 } else if (presetKey === 'dual_lan') {
                     const zA = { id: 'zone_a', title: 'VLAN 10 — 192.168.10.0/24', x: cx - 310, y: baseH * 0.40, w: 240, h: baseH * 0.50 };
                     const zB = { id: 'zone_b', title: 'VLAN 20 — 192.168.20.0/24', x: cx + 70, y: baseH * 0.40, w: 240, h: baseH * 0.50 };
@@ -2520,10 +2522,10 @@
                     srvB.interfaces[0].ip = '192.168.20.50'; srvB.gateway = '192.168.20.1';
 
                     [r1, swA, swB, pcA, srvB].forEach(d => { State.devices.push(d); NetworkEngine.renderDevice(d); NetworkEngine.updateDeviceDOM(d); });
-                    NetworkEngine.createLink(r1, swA, 'straight', 0, 0);
-                    NetworkEngine.createLink(r1, swB, 'straight', 1, 0);
-                    NetworkEngine.createLink(swA, pcA, 'straight', 1, 0);
-                    NetworkEngine.createLink(swB, srvB, 'straight', 1, 0);
+                    connect(r1, swA, 'straight', 0, 0);
+                    connect(r1, swB, 'straight', 1, 0);
+                    connect(swA, pcA, 'straight', 1, 0);
+                    connect(swB, srvB, 'straight', 1, 0);
                 } else if (presetKey === 'mesh_wan') {
                     let r1 = new Router('router', 'R-SP', cx - 160, baseH * 0.28);
                     r1.interfaces[0].ip = '10.0.12.1'; r1.interfaces[0].mask = '255.255.255.252';
@@ -2542,9 +2544,9 @@
                     srv2.interfaces[0].ip = '172.16.2.20'; srv2.gateway = '172.16.2.1';
 
                     [r1, r2, pc1, srv2].forEach(d => { State.devices.push(d); NetworkEngine.renderDevice(d); NetworkEngine.updateDeviceDOM(d); });
-                    NetworkEngine.createLink(r1, r2, 'fiber', 0, 0);
-                    NetworkEngine.createLink(r1, pc1, 'cross', 1, 0);
-                    NetworkEngine.createLink(r2, srv2, 'cross', 1, 0);
+                    connect(r1, r2, 'fiber', 0, 0);
+                    connect(r1, pc1, 'cross', 1, 0);
+                    connect(r2, srv2, 'cross', 1, 0);
                 } else if (presetKey === 'dhcp_lab') {
                     let r1 = new Router('router', 'R-DHCP', cx, baseH * 0.22);
                     r1.interfaces[0].ip = '10.10.0.1'; r1.interfaces[0].mask = '255.255.255.0';
@@ -2555,11 +2557,13 @@
                     let pc2 = new EndDevice('laptop', 'Estacao-2', cx + 150, baseH * 0.78);
 
                     [r1, sw, pc1, pc2].forEach(d => { State.devices.push(d); NetworkEngine.renderDevice(d); NetworkEngine.updateDeviceDOM(d); });
-                    NetworkEngine.createLink(r1, sw, 'straight', 0, 0);
-                    NetworkEngine.createLink(sw, pc1, 'straight', 1, 0);
-                    NetworkEngine.createLink(sw, pc2, 'straight', 2, 0);
+                    connect(r1, sw, 'straight', 0, 0);
+                    connect(sw, pc1, 'straight', 1, 0);
+                    connect(sw, pc2, 'straight', 2, 0);
                     Toast.show('Clique direito nos PCs -> "Solicitar IP (DHCP)" para testar!', 'info', 4000);
                 }
+                NetworkEngine.drawLinks();
+                if (State.links.length) SoundFX.play('connect');
                 HistoryManager.undoStack = [];
                 HistoryManager.redoStack = [];
                 HistoryManager.push();
@@ -2786,11 +2790,9 @@
         workspaceEl.addEventListener('pointercancel', endPointerActions);
 
         // Inicialização
-        window.onload = () => {
-            ToolManager.set('pointer');
-            CatalogManager.selectCategory('routers');
-            TopologyManager.loadPreset('default');
-        };
+        ToolManager.set('pointer');
+        CatalogManager.selectCategory('routers');
+        TopologyManager.loadPreset('default');
     </script>
 </body>
 </html>
