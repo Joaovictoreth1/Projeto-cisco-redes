@@ -3,7 +3,6 @@
 > Simulador interativo avançado de redes Cisco (Packet Tracer Web) com interface gráfica moderna, emulação de dispositivos em tempo real, console CLI Cisco IOS, animação de pacotes e gestão de topologias.
 
 [![GitHub Pages Deploy](https://img.shields.io/badge/demo-live%20online-0ea5e9?style=for-the-badge&logo=google-chrome&logoColor=white)](https://joaovictoreth1.github.io/Projeto-cisco-redes/)
-[![License](https://img.shields.io/badge/license-MIT-purple?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Web%20Browser-10b981?style=for-the-badge&logo=html5&logoColor=white)](https://joaovictoreth1.github.io/Projeto-cisco-redes/)
 [![Stack](https://img.shields.io/badge/stack-Tailwind%20%7C%20SVG%20%7C%20JS%20OOP-8b5cf6?style=for-the-badge)](https://joaovictoreth1.github.io/Projeto-cisco-redes/)
 
@@ -35,7 +34,7 @@ Acesse o simulador diretamente pelo navegador sem instalar nada:
 
 O **Web Packet Tracer Pro** é uma solução completa para estudantes e profissionais de Redes de Computadores (preparação para certificações como **Cisco CCNA**, Network+, etc.). Ele recria a experiência do Cisco Packet Tracer diretamente no navegador, eliminando a necessidade de máquinas virtuais pesadas ou dependências Java.
 
-O projeto utiliza **Canvas SVG de alto desempenho**, **Tailwind CSS**, **Phosphor Icons** e um motor de estado reativo escrito em **JavaScript Orientado a Objetos (OOP)** puro.
+O projeto utiliza **SVG**, **Tailwind CSS compilado**, um subconjunto local dos **Phosphor Icons** e um motor de simulação em **JavaScript**. O laboratório não faz requisições a redes ou dispositivos reais e não depende de CDNs.
 
 ---
 
@@ -154,7 +153,7 @@ git clone https://github.com/Joaovictoreth1/Projeto-cisco-redes.git
 cd Projeto-cisco-redes
 
 # Inicie o servidor HTTP nativo do Python
-python -m http.server 8080
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 Abra em seu navegador: `http://localhost:8080`
 
@@ -176,7 +175,9 @@ redes reais em topologias compartilhadas.
 
 ```
 Projeto-cisco-redes/
-├── index.html                  # Aplicação completa (SPA autossuficiente)
+├── index.html                  # Interface e motor de simulação
+├── assets/                     # Estilos, ícones e fontes locais
+├── tools/build-assets.py        # Regeneração dos CSS e ícones de terceiros
 ├── .github/
 │   └── workflows/
 │       └── deploy.yml          # Pipeline CI/CD de deploy no GitHub Pages
@@ -190,9 +191,9 @@ Projeto-cisco-redes/
 
 | Ação | Atalho / Gesto |
 |---|---|
-| **Mover Workspace (Pan)** | Arrastar com botão do meio do mouse ou selecionar ferramenta Mão |
-| **Zoom In / Zoom Out** | Rodinha do mouse (Scroll Wheel) |
-| **Selecionar Dispositivo** | Clique com botão esquerdo |
+| **Mover área de topologia** | Arraste com o botão do meio ou com a ferramenta Mão; com a área em foco, use as setas |
+| **Zoom e enquadramento** | Use os botões visíveis ou a roda do mouse; **Enquadrar topologia** centraliza os dispositivos e as zonas |
+| **Selecionar dispositivo** | Clique, toque ou use Tab para focar e Enter para abrir as propriedades |
 | **Menu de Contexto / Configuração** | Clique com botão direito no dispositivo |
 | **Conectar Cabo** | Selecionar ferramenta Cabo, clicar na origem e depois no destino |
 | **Disparar Ping Rápido** | Selecionar ferramenta Ping, clicar na origem e depois no destino |
@@ -202,7 +203,13 @@ Projeto-cisco-redes/
 
 ## 📄 Licença
 
-Distribuído sob a licença **MIT**. Veja o arquivo `LICENSE` ou consulte os termos abertos para uso educacional e profissional.
+Os avisos MIT das dependências estão em [assets/third-party-licenses.txt](assets/third-party-licenses.txt). A branch principal não contém um arquivo de licença para o código do simulador.
+
+Para regenerar os recursos quando as classes ou os ícones mudarem, instale Tailwind CSS `3.4.19` e `@phosphor-icons/web@2.1.2` em um diretório de ferramentas separado, instale FontTools e rode:
+
+```sh
+python3 tools/build-assets.py /caminho/para/node_modules
+```
 
 ---
 

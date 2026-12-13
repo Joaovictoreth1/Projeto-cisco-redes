@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Web Packet Tracer Pro | SwitchLab Ultra Enterprise</title>
     <meta name="description" content="Web Packet Tracer Pro — Simulador interativo de redes Cisco no navegador. Configure roteadores, switches, VLANs, cabos e execute comandos CLI em tempo real.">
     <meta name="keywords" content="Cisco, Packet Tracer, simulador de redes, CCNA, switch, router, VLAN, CLI, SwitchLab, redes de computadores">
@@ -22,51 +22,10 @@
     <meta name="twitter:title" content="Web Packet Tracer Pro | SwitchLab Ultra Enterprise">
     <meta name="twitter:description" content="Simulador interativo de redes Cisco no navegador com CLI, topologias, ping em tempo real e VLANs.">
 
-    <!-- Favicon (Inline SVG Network Topology Icon) -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23030306'/><circle cx='50' cy='30' r='12' fill='%230ea5e9'/><circle cx='25' cy='70' r='10' fill='%238b5cf6'/><circle cx='75' cy='70' r='10' fill='%2310b981'/><line x1='50' y1='30' x2='25' y2='70' stroke='%2338bdf8' stroke-width='4'/><line x1='50' y1='30' x2='75' y2='70' stroke='%2338bdf8' stroke-width='4'/><line x1='25' y1='70' x2='75' y2='70' stroke='%2338bdf8' stroke-width='4'/></svg>">
-    <meta name="theme-color" content="#030306">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fontes: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Ícones: Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        cyber: {
-                            bg: '#030306',
-                            surface: '#090910',
-                            panel: 'rgba(10, 10, 18, 0.88)',
-                            primary: '#0ea5e9',
-                            accent: '#8b5cf6',
-                            success: '#10b981',
-                            danger: '#f43f5e',
-                            warning: '#f59e0b'
-                        }
-                    },
-                    animation: {
-                        'slide-up': 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                        'pop-in': 'popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                    },
-                    keyframes: {
-                        dash: { 'to': { strokeDashoffset: '-24' } },
-                        slideUp: { '0%': { opacity: '0', transform: 'translateY(12px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
-                        popIn: { '0%': { opacity: '0', transform: 'translate(-50%, -50%) scale(0.85)' }, '100%': { opacity: '1', transform: 'translate(-50%, -50%) scale(1)' } }
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#13211f">
+    <link rel="stylesheet" href="assets/utilities.css">
+    <link rel="stylesheet" href="assets/icons.css">
 
     <style>
         :root {
@@ -237,12 +196,6 @@
         .svg-packet.error { fill: #f43f5e; filter: drop-shadow(0 0 8px #f43f5e) drop-shadow(0 0 16px #f43f5e); }
         .svg-packet.dhcp { fill: #38bdf8; filter: drop-shadow(0 0 8px #38bdf8) drop-shadow(0 0 16px #38bdf8); }
 
-        .tool-active {
-            background-color: rgba(14, 165, 233, 0.2) !important;
-            color: #38bdf8 !important; border-color: rgba(14, 165, 233, 0.5) !important;
-            box-shadow: inset 0 0 12px rgba(14, 165, 233, 0.25), 0 0 14px rgba(14, 165, 233, 0.25);
-        }
-
         .cli-container {
             background-color: #020204; color: #4ade80;
             font-family: 'JetBrains Mono', monospace; box-shadow: inset 0 0 30px rgba(0,0,0,1);
@@ -275,11 +228,11 @@
         .context-item i { font-size: 16px; }
         .context-item.danger:hover { background: rgba(244, 63, 94, 0.18); color: #f43f5e; }
     </style>
+    <link rel="stylesheet" href="assets/switchlab.css">
 </head>
-<body class="flex flex-col h-screen text-slate-200 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200" oncontextmenu="return false;">
-
-    <!-- Notificações Toast -->
-    <div id="toast-container"></div>
+<body class="lab flex flex-col text-slate-200 font-sans antialiased">
+    <noscript><p class="lab-noscript">O SwitchLab precisa de JavaScript para abrir o laboratório de redes.</p></noscript>
+    <div id="toast-container" role="status"></div>
 
     <!-- Input oculto para importação de JSON -->
     <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="TopologyManager.handleImportFile(event)">
@@ -306,133 +259,123 @@
         <div id="pp-list" class="max-h-60 overflow-y-auto py-1"></div>
     </div>
 
-    <!-- Modal Customizado / Inspetor de Pacotes OSI -->
-    <div id="custom-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center opacity-0 transition-opacity duration-300 p-4" onclick="if(event.target===this) closeModal()">
-        <div class="bg-cyber-surface border border-white/10 rounded-2xl shadow-2xl w-full max-w-[480px] overflow-hidden transform scale-95 transition-transform duration-300" id="custom-modal-content">
-            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/5">
-                <h3 class="text-base font-semibold text-white flex items-center gap-2" id="modal-title">Aviso</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-white transition rounded-lg p-1.5 hover:bg-white/10"><i class="ph ph-x text-lg"></i></button>
+    <dialog id="custom-modal" aria-labelledby="modal-title" onclick="if(event.target===this) closeModal()">
+        <div id="custom-modal-content">
+            <div class="dialog-header">
+                <h2 id="modal-title">Aviso</h2>
+                <button type="button" onclick="closeModal()" aria-label="Fechar aviso"><i class="ph ph-x" aria-hidden="true"></i></button>
             </div>
-            <div class="px-6 py-5 text-slate-300 text-sm leading-relaxed max-h-[70vh] overflow-y-auto" id="modal-message">Mensagem</div>
-            <div class="px-6 py-4 bg-black/40 border-t border-white/5 flex justify-end gap-3" id="modal-actions"></div>
+            <div id="modal-message"></div>
+            <div id="modal-actions"></div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Header Superior -->
-    <header class="h-14 glass-panel flex items-center justify-between px-4 md:px-6 z-50 shrink-0 border-b border-white/5 relative">
-        <div class="absolute inset-0 bg-gradient-to-r from-sky-500/10 via-transparent to-purple-500/5 opacity-60 pointer-events-none"></div>
-        <div class="flex items-center space-x-3 md:space-x-4 relative z-10">
-            <div class="flex items-center space-x-2.5 cursor-default">
-                <div class="bg-gradient-to-br from-sky-400 to-blue-600 p-1.5 rounded-xl shadow-[0_0_20px_rgba(14,165,233,0.5)]">
-                    <i class="ph-bold ph-graph text-white text-lg"></i>
-                </div>
-                <span class="font-bold text-base md:text-lg tracking-tight text-white">Switch<span class="text-sky-400">Lab</span> <span class="hidden sm:inline-block font-semibold text-[9px] text-sky-400 ml-1 border border-sky-400/40 bg-sky-400/10 px-1.5 py-0.5 rounded-md">ENTERPRISE</span></span>
-            </div>
-            <div class="hidden md:block h-5 w-px bg-white/10"></div>
-            <!-- Seletor de Topologias Exemplo -->
-            <div class="relative hidden sm:block">
+    <header class="lab-header">
+        <div class="lab-identity">
+            <img src="assets/mark.svg" alt="" width="42" height="42">
+            <div><p class="lab-kicker">BANCADA / 01</p><h1>SwitchLab</h1></div>
+        </div>
+        <div class="lab-preset">
+            <label class="lab-kicker" for="preset-selector">Laboratório</label>
                 <select id="preset-selector" onchange="TopologyManager.loadPreset(this.value)" class="bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium rounded-lg px-3 py-1.5 border border-white/10 outline-none cursor-pointer transition">
-                    <option value="default" class="bg-slate-900">Lab 1: Core, WAN & Datacenter</option>
-                    <option value="dual_lan" class="bg-slate-900">Lab 2: Roteamento Dual-LAN</option>
-                    <option value="mesh_wan" class="bg-slate-900">Lab 3: Backbone Multi-Hop + Rotas</option>
-                    <option value="dhcp_lab" class="bg-slate-900">Lab 4: Servidor DHCP Corporativo</option>
+                    <option value="default" class="bg-slate-900">01 · Núcleo e WAN</option>
+                    <option value="dual_lan" class="bg-slate-900">02 · Roteamento Dual-LAN</option>
+                    <option value="mesh_wan" class="bg-slate-900">03 · Backbone e rotas</option>
+                    <option value="dhcp_lab" class="bg-slate-900">04 · Servidor DHCP</option>
                 </select>
-            </div>
         </div>
 
-        <div class="flex items-center space-x-1.5 md:space-x-2 relative z-10">
+        <div class="lab-actions" role="group" aria-label="Ações da topologia">
             <!-- Undo / Redo -->
-            <button onclick="HistoryManager.undo()" id="btn-undo" class="text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 p-2 rounded-lg text-sm transition disabled:opacity-30" title="Desfazer (Ctrl+Z)" disabled>
+            <button type="button" aria-label="Desfazer" onclick="HistoryManager.undo()" id="btn-undo" class="text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 p-2 rounded-lg text-sm transition disabled:opacity-30" title="Desfazer (Ctrl+Z)" disabled>
                 <i class="ph ph-arrow-u-up-left text-base"></i>
             </button>
-            <button onclick="HistoryManager.redo()" id="btn-redo" class="text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 p-2 rounded-lg text-sm transition disabled:opacity-30" title="Refazer (Ctrl+Y)" disabled>
+            <button type="button" aria-label="Refazer" onclick="HistoryManager.redo()" id="btn-redo" class="text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 p-2 rounded-lg text-sm transition disabled:opacity-30" title="Refazer (Ctrl+Y)" disabled>
                 <i class="ph ph-arrow-u-up-right text-base"></i>
             </button>
             <div class="hidden sm:block w-px h-5 bg-white/10 mx-0.5"></div>
             <!-- Toggle Velocidade Simulação -->
-            <button onclick="SimMode.toggleSpeed()" id="btn-sim-speed" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-mono transition flex items-center gap-1" title="Alternar Velocidade da Simulação">
-                <i class="ph ph-gauge text-base text-purple-400"></i> <span id="sim-speed-label">1.0x</span>
+            <button type="button" onclick="SimMode.toggleSpeed()" id="btn-sim-speed" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-mono transition flex items-center gap-1" aria-labelledby="sim-speed-action sim-speed-label" title="Alternar Velocidade da Simulação">
+                <i class="ph ph-gauge text-base text-purple-400" aria-hidden="true"></i> <span class="sr-only" id="sim-speed-action">Alternar velocidade da simulação</span> <span id="sim-speed-label">1.0x</span>
             </button>
             <!-- Toggle Som -->
-            <button onclick="SoundFX.toggle()" id="btn-sound" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 p-2 rounded-lg text-sm transition" title="Efeitos Sonoros">
+            <button type="button" aria-label="Efeitos sonoros" onclick="SoundFX.toggle()" id="btn-sound" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 p-2 rounded-lg text-sm transition" title="Efeitos Sonoros">
                 <i class="ph ph-speaker-high text-base text-sky-400"></i>
             </button>
             <!-- Toggle Snap to Grid -->
-            <button onclick="ViewportManager.toggleSnap()" id="btn-snap" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 p-2 rounded-lg text-sm transition" title="Alinhar à Grade (Snap)">
+            <button type="button" aria-label="Alinhar à grade" onclick="ViewportManager.toggleSnap()" id="btn-snap" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 p-2 rounded-lg text-sm transition" title="Alinhar à Grade (Snap)">
                 <i class="ph ph-grid-four text-base text-slate-400"></i>
             </button>
             <div class="hidden sm:block w-px h-5 bg-white/10 mx-0.5"></div>
-            <button onclick="TopologyManager.save()" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Salvar no Navegador">
+            <button type="button" onclick="TopologyManager.save()" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Salvar no Navegador">
                 <i class="ph ph-floppy-disk text-base text-emerald-400"></i> <span class="hidden lg:inline">Salvar</span>
             </button>
-            <button onclick="TopologyManager.load()" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Carregar do Navegador">
+            <button type="button" onclick="TopologyManager.load()" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Carregar do Navegador">
                 <i class="ph ph-folder-open text-base text-sky-400"></i> <span class="hidden lg:inline">Carregar</span>
             </button>
-            <button onclick="TopologyManager.exportJSON()" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Exportar Arquivo JSON">
+            <button type="button" onclick="TopologyManager.exportJSON()" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Exportar Arquivo JSON">
                 <i class="ph ph-download-simple text-base text-purple-400"></i> <span class="hidden xl:inline">Exportar</span>
             </button>
-            <button onclick="document.getElementById('import-file-input').click()" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Importar Arquivo JSON">
+            <button type="button" onclick="document.getElementById('import-file-input').click()" class="text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Importar Arquivo JSON">
                 <i class="ph ph-upload-simple text-base text-amber-400"></i> <span class="hidden xl:inline">Importar</span>
             </button>
             <div class="w-px h-5 bg-white/10 mx-0.5"></div>
-            <button onclick="promptClearWorkspace()" class="text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Limpar Matriz">
+            <button type="button" onclick="promptClearWorkspace()" class="text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Limpar Matriz">
                 <i class="ph ph-broom text-base"></i> <span class="hidden md:inline">Limpar</span>
             </button>
         </div>
     </header>
 
-    <!-- Barra de Ferramentas Flutuante Central -->
-    <div class="absolute top-16 md:top-20 left-1/2 transform -translate-x-1/2 glass-panel rounded-full px-2 py-1.5 flex items-center gap-1 z-40 shadow-[0_10px_40px_rgba(0,0,0,0.85)] border-white/10">
-        <button onclick="ToolManager.set('pointer')" id="tool-pointer" class="tool-btn tool-active p-2.5 rounded-full transition text-slate-400 hover:text-sky-400 border border-transparent" title="Selecionar / Mover (Esc)">
+    <div class="lab-console">
+        <div class="lab-tools" role="group" aria-label="Ferramentas da topologia">
+        <button type="button" aria-label="Selecionar ou mover dispositivo" onclick="ToolManager.set('pointer')" id="tool-pointer" class="tool-btn tool-active p-2.5 rounded-full transition text-slate-400 hover:text-sky-400 border border-transparent" title="Selecionar / Mover (Esc)">
             <i class="ph ph-cursor text-lg md:text-xl"></i>
         </button>
-        <button onclick="ToolManager.set('pan')" id="tool-pan" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-indigo-400 border border-transparent" title="Mover Tela / Pan (Espaço)">
+        <button type="button" aria-label="Mover área de topologia" onclick="ToolManager.set('pan')" id="tool-pan" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-indigo-400 border border-transparent" title="Mover Tela / Pan (Espaço)">
             <i class="ph ph-hand text-lg md:text-xl"></i>
         </button>
-        <button onclick="ToolManager.set('cable', 'auto')" id="tool-cable" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-amber-400 border border-transparent" title="Conectar Cabo (C)">
+        <button type="button" aria-label="Conectar cabo" onclick="ToolManager.set('cable', 'auto')" id="tool-cable" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-amber-400 border border-transparent" title="Conectar Cabo (C)">
             <i class="ph ph-plug text-lg md:text-xl"></i>
         </button>
-        <button onclick="ToolManager.set('ping')" id="tool-ping" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-purple-400 border border-transparent" title="Enviar PDU / Ping (P)">
+        <button type="button" aria-label="Enviar ping simulado" onclick="ToolManager.set('ping')" id="tool-ping" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-purple-400 border border-transparent" title="Enviar PDU / Ping (P)">
             <i class="ph ph-paper-plane-tilt text-lg md:text-xl"></i>
         </button>
-        <button onclick="ToolManager.set('zone')" id="tool-zone" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-emerald-400 border border-transparent" title="Criar Zona / Anotação de Sub-rede (Z)">
+        <button type="button" aria-label="Criar zona" onclick="ToolManager.set('zone')" id="tool-zone" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-emerald-400 border border-transparent" title="Criar Zona / Anotação de Sub-rede (Z)">
             <i class="ph ph-bounding-box text-lg md:text-xl"></i>
         </button>
         <div class="w-px h-5 bg-white/10 mx-0.5"></div>
-        <button onclick="ToolManager.set('delete')" id="tool-delete" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-rose-400 border border-transparent" title="Excluir Objeto (Del)">
+        <button type="button" aria-label="Excluir objeto" onclick="ToolManager.set('delete')" id="tool-delete" class="tool-btn p-2.5 rounded-full transition text-slate-400 hover:text-rose-400 border border-transparent" title="Excluir Objeto (Del)">
             <i class="ph ph-trash text-lg md:text-xl"></i>
         </button>
     </div>
 
-    <!-- Indicador de Status da Ferramenta (Canto Superior Esquerdo) -->
-    <div class="absolute top-16 md:top-20 left-4 md:left-6 z-30 pointer-events-none hidden sm:block">
-        <div class="glass-panel px-3.5 py-2 rounded-xl flex items-center shadow-lg border-white/10">
-            <div class="w-2 h-2 rounded-full bg-sky-500 mr-2.5 shadow-[0_0_10px_rgba(14,165,233,1)]" id="status-dot"></div>
-            <span id="tool-status" class="text-[10px] font-semibold text-slate-200 uppercase tracking-widest font-mono">Modo Seleção</span>
+        <div class="lab-status" role="status">
+            <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0" id="status-dot"></span>
+            <span id="tool-status">Modo seleção</span>
         </div>
     </div>
 
-    <!-- Controles de Zoom & Auto-Layout (Canto Inferior Esquerdo) -->
-    <div class="absolute bottom-36 left-4 md:left-6 z-30 glass-panel rounded-xl p-1 flex items-center gap-1 border-white/10">
-        <button onclick="ViewportManager.zoom(-0.15)" class="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition" title="Diminuir Zoom">
+    <div class="lab-viewport-controls" role="group" aria-label="Visualização e tráfego">
+        <button type="button" aria-label="Diminuir zoom" onclick="ViewportManager.zoom(-0.15)" class="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition" title="Diminuir Zoom">
             <i class="ph ph-minus text-sm"></i>
         </button>
         <span id="zoom-level" class="text-[11px] font-mono text-slate-300 px-2 min-w-[46px] text-center">100%</span>
-        <button onclick="ViewportManager.zoom(0.15)" class="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition" title="Aumentar Zoom">
+        <button type="button" aria-label="Aumentar zoom" onclick="ViewportManager.zoom(0.15)" class="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition" title="Aumentar Zoom">
             <i class="ph ph-plus text-sm"></i>
         </button>
         <div class="w-px h-4 bg-white/10"></div>
-        <button onclick="ViewportManager.reset()" class="p-2 text-slate-400 hover:text-sky-400 hover:bg-white/10 rounded-lg transition" title="Centralizar Visualização">
+        <button type="button" aria-label="Enquadrar topologia" onclick="ViewportManager.fit()" class="p-2 text-slate-400 hover:text-sky-400 hover:bg-white/10 rounded-lg transition" title="Enquadrar topologia">
             <i class="ph ph-corners-out text-sm"></i>
         </button>
-        <button onclick="document.getElementById('pdu-panel').classList.toggle('hidden')" class="p-2 text-slate-400 hover:text-purple-400 hover:bg-white/10 rounded-lg transition" title="Abrir/Fechar Sniffer de Pacotes">
+        <button type="button" aria-label="Monitor de tráfego simulado" id="show-traffic" aria-controls="pdu-panel" aria-expanded="false" onclick="setTraffic(document.getElementById('pdu-panel').classList.contains('hidden'))" class="p-2 text-slate-400 hover:text-purple-400 hover:bg-white/10 rounded-lg transition" title="Abrir/Fechar Sniffer de Pacotes">
             <i class="ph ph-broadcast text-sm"></i>
         </button>
+        <span class="lab-board-label">01 / Topologia simulada</span>
     </div>
 
-    <!-- Área Principal do Simulador -->
-    <div class="flex flex-1 overflow-hidden relative">
-        <main id="workspace" class="flex-1 relative overflow-hidden">
+    <div class="lab-frame">
+        <main id="workspace" class="flex-1 relative overflow-hidden" aria-label="Área de topologia" tabindex="0">
             <div id="canvas-stage">
                 <div id="zones-layer" class="absolute top-0 left-0 w-[4000px] h-[4000px] z-5"></div>
                 <svg id="cables-layer" class="absolute top-0 left-0 w-[4000px] h-[4000px] z-10 overflow-visible"></svg>
@@ -445,7 +388,7 @@
         </main>
 
         <!-- Painel Lateral de Propriedades & Terminal CLI -->
-        <aside id="properties-panel" class="w-full sm:w-[445px] glass-panel border-l border-t-0 border-b-0 border-white/10 flex flex-col shadow-[-15px_0_45px_rgba(0,0,0,0.85)] z-40 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform translate-x-full absolute right-0 top-0 h-full bg-cyber-surface/95">
+        <aside id="properties-panel" aria-labelledby="prop-header-title" inert class="w-full sm:w-[445px] glass-panel border-l border-t-0 border-b-0 border-white/10 flex flex-col shadow-[-15px_0_45px_rgba(0,0,0,0.85)] z-40 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform translate-x-full absolute right-0 top-0 h-full bg-cyber-surface/95">
             <div class="h-16 flex items-center justify-between px-5 shrink-0 border-b border-white/5 bg-black/40">
                 <div class="flex items-center gap-3">
                     <div id="prop-small-icon" class="text-sky-400 w-10 h-10 flex items-center justify-center bg-sky-400/10 rounded-xl border border-sky-400/20 text-2xl"></div>
@@ -454,83 +397,83 @@
                         <span class="text-[10px] font-mono text-sky-400/80" id="prop-header-mac">00:00:00:00:00:00</span>
                     </div>
                 </div>
-                <button onclick="PropertiesManager.close()" class="text-slate-400 hover:text-white transition rounded-xl p-2 hover:bg-white/10 outline-none">
+                <button type="button" aria-label="Fechar propriedades" onclick="PropertiesManager.close()" class="text-slate-400 hover:text-white transition rounded-xl p-2 hover:bg-white/10 outline-none">
                     <i class="ph ph-x text-lg"></i>
                 </button>
             </div>
-            
+
             <!-- Abas -->
             <div class="flex border-b border-white/5 text-[10px] font-bold text-slate-400 shrink-0 px-2 pt-1 bg-black/25 uppercase tracking-widest">
-                <button class="flex-1 py-3 hover:text-white border-b-2 border-sky-500 text-sky-400 transition outline-none" id="tab-btn-config" onclick="PropertiesManager.switchTab('config')">Config</button>
-                <button class="flex-1 py-3 hover:text-white border-b-2 border-transparent transition outline-none" id="tab-btn-cli" onclick="PropertiesManager.switchTab('cli')">Terminal</button>
-                <button class="flex-1 py-3 hover:text-white border-b-2 border-transparent transition outline-none" id="tab-btn-services" onclick="PropertiesManager.switchTab('services')">Serviços</button>
-                <button class="flex-1 py-3 hover:text-white border-b-2 border-transparent transition outline-none" id="tab-btn-ports" onclick="PropertiesManager.switchTab('ports')">Portas</button>
+                <button type="button" class="flex-1 py-3 hover:text-white border-b-2 border-sky-500 text-sky-400 transition outline-none" id="tab-btn-config" onclick="PropertiesManager.switchTab('config')">Config</button>
+                <button type="button" class="flex-1 py-3 hover:text-white border-b-2 border-transparent transition outline-none" id="tab-btn-cli" onclick="PropertiesManager.switchTab('cli')">Terminal</button>
+                <button type="button" class="flex-1 py-3 hover:text-white border-b-2 border-transparent transition outline-none" id="tab-btn-services" onclick="PropertiesManager.switchTab('services')">Serviços</button>
+                <button type="button" class="flex-1 py-3 hover:text-white border-b-2 border-transparent transition outline-none" id="tab-btn-ports" onclick="PropertiesManager.switchTab('ports')">Portas</button>
             </div>
 
             <!-- Conteúdo Aba: Configuração -->
             <div id="tab-config" class="p-5 flex-1 overflow-y-auto bg-transparent space-y-4">
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Hostname</label>
-                    <input type="text" id="prop-name" class="w-full bg-black/60 border border-white/10 text-white rounded-xl px-3.5 py-2 text-sm outline-none input-glow transition font-medium" onchange="PropertiesManager.update('name')">
+                    <label for="prop-name" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Hostname</label>
+                    <input type="text" id="prop-name" aria-label="Nome do dispositivo" class="w-full bg-black/60 border border-white/10 text-white rounded-xl px-3.5 py-2 text-sm outline-none input-glow transition font-medium" onchange="PropertiesManager.update('name')">
                 </div>
-                
+
                 <div id="prop-gateway-container" class="space-y-3">
                     <div class="flex items-center justify-between bg-black/35 px-3.5 py-2.5 rounded-xl border border-white/5">
                         <div>
                             <div class="text-xs font-semibold text-slate-200">Configuração IP Automática (DHCP)</div>
                             <div class="text-[10px] text-slate-400">Obtém IP e Gateway de um Roteador/Servidor</div>
                         </div>
-                        <button onclick="PropertiesManager.requestDHCP()" class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                        <button type="button" onclick="PropertiesManager.requestDHCP()" class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg text-xs font-bold transition flex items-center gap-1">
                             <i class="ph ph-magic-wand"></i> Obter IP
                         </button>
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Default Gateway</label>
-                        <input type="text" id="prop-gateway" class="w-full bg-black/60 border border-white/10 text-slate-300 rounded-xl px-3.5 py-2 text-sm outline-none input-glow transition font-mono" placeholder="Ex: 192.168.1.1" onchange="PropertiesManager.update('gateway')">
+                        <label for="prop-gateway" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Default Gateway</label>
+                        <input type="text" id="prop-gateway" aria-label="Gateway padrão" class="w-full bg-black/60 border border-white/10 text-slate-300 rounded-xl px-3.5 py-2 text-sm outline-none input-glow transition font-mono" placeholder="Ex: 192.168.1.1" onchange="PropertiesManager.update('gateway')">
                     </div>
                 </div>
 
                 <div class="w-full h-px bg-white/5"></div>
 
                 <div id="prop-interface-container">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 flex justify-between items-center">
+                    <label for="prop-interface-sel" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 flex justify-between items-center">
                         <span>Interface de Rede</span>
                         <span id="prop-intf-status-badge" class="text-[9px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">UP</span>
                     </label>
-                    <select id="prop-interface-sel" class="w-full bg-black/80 border border-white/10 text-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none input-glow transition cursor-pointer font-mono" onchange="PropertiesManager.loadInterface()"></select>
+                    <select id="prop-interface-sel" aria-label="Interface" class="w-full bg-black/80 border border-white/10 text-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none input-glow transition cursor-pointer font-mono" onchange="PropertiesManager.loadInterface()"></select>
                 </div>
 
                 <div id="prop-ip-mask-container" class="space-y-3.5 bg-black/35 p-4 rounded-2xl border border-white/5 relative overflow-hidden">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Endereço IPv4</label>
+                        <label for="prop-ip" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Endereço IPv4</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><i class="ph ph-globe text-sky-500/60"></i></div>
-                            <input type="text" id="prop-ip" class="w-full bg-black/80 border border-sky-500/20 text-sky-400 rounded-xl pl-10 pr-3.5 py-2 text-sm outline-none input-glow transition font-mono font-bold" placeholder="Ex: 192.168.1.10" onchange="PropertiesManager.update('ip')">
+                            <input type="text" id="prop-ip" aria-label="Endereço IP" class="w-full bg-black/80 border border-sky-500/20 text-sky-400 rounded-xl pl-10 pr-3.5 py-2 text-sm outline-none input-glow transition font-mono font-bold" placeholder="Ex: 192.168.1.10" onchange="PropertiesManager.update('ip')">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Máscara de Sub-rede</label>
-                        <input type="text" id="prop-mask" class="w-full bg-black/60 border border-white/10 text-slate-300 rounded-xl px-3.5 py-2 text-sm outline-none input-glow transition font-mono" placeholder="255.255.255.0" onchange="PropertiesManager.update('mask')">
+                        <label for="prop-mask" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Máscara de Sub-rede</label>
+                        <input type="text" id="prop-mask" aria-label="Máscara de sub-rede" class="w-full bg-black/60 border border-white/10 text-slate-300 rounded-xl px-3.5 py-2 text-sm outline-none input-glow transition font-mono" placeholder="255.255.255.0" onchange="PropertiesManager.update('mask')">
                     </div>
                     <div class="flex items-center justify-between pt-1">
                         <span class="text-xs text-slate-400">Estado da Porta (Port Status)</span>
                         <label class="inline-flex items-center cursor-pointer">
                             <input type="checkbox" id="prop-port-admin" class="sr-only peer" checked onchange="PropertiesManager.update('adminUp')">
-                            <div class="w-10 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500 relative"></div>
+                            <span class="w-10 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500 relative"></span>
                         </label>
                     </div>
                 </div>
 
                 <!-- Rotas Estáticas Rápidas (Apenas Roteadores) -->
                 <div id="prop-static-routes-container" class="hidden space-y-3 bg-black/35 p-4 rounded-2xl border border-white/5">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Rotas Estáticas (IP Route)</label>
+                    <p class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Rotas Estáticas (IP Route)</p>
                     <div class="grid grid-cols-3 gap-2">
-                        <input type="text" id="route-dest" placeholder="Rede Destino" class="bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 outline-none">
-                        <input type="text" id="route-mask" placeholder="Máscara" value="255.255.255.0" class="bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 outline-none">
-                        <input type="text" id="route-nh" placeholder="Next-Hop IP" class="bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 outline-none">
+                        <input type="text" id="route-dest" aria-label="Rede de destino" placeholder="Rede Destino" class="bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 outline-none">
+                        <input type="text" id="route-mask" aria-label="Máscara da rota" placeholder="Máscara" value="255.255.255.0" class="bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 outline-none">
+                        <input type="text" id="route-nh" aria-label="Próximo salto da rota" placeholder="Next-Hop IP" class="bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 outline-none">
                     </div>
-                    <button onclick="PropertiesManager.addStaticRoute()" class="w-full py-2 bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 rounded-xl text-xs font-semibold transition">
+                    <button type="button" onclick="PropertiesManager.addStaticRoute()" class="w-full py-2 bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 rounded-xl text-xs font-semibold transition">
                         + Adicionar Rota Estática
                     </button>
                     <div id="static-routes-list" class="space-y-1.5 max-h-28 overflow-y-auto text-[11px] font-mono"></div>
@@ -541,12 +484,12 @@
             <div id="tab-cli" class="flex-1 cli-container p-4 hidden flex-col relative m-3 border border-white/10 overflow-hidden">
                 <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10 text-[10px] text-slate-400">
                     <span>CONSOLE TTY0 — <span class="text-emerald-400">ONLINE</span> (Digite <code class="text-sky-400">help</code> ou use <code class="text-sky-400">Tab</code>)</span>
-                    <button onclick="CLIManager.clear()" class="hover:text-white transition">Limpar</button>
+                    <button type="button" onclick="CLIManager.clear()" class="hover:text-white transition">Limpar</button>
                 </div>
                 <div id="cli-output" class="whitespace-pre-wrap flex-1 break-words overflow-y-auto text-[12.5px] leading-relaxed pb-12 pr-1"></div>
                 <div class="flex items-center shrink-0 absolute bottom-0 left-0 right-0 bg-[#020203] py-3 px-4 border-t border-white/10">
                     <span id="cli-prompt" class="font-bold text-sky-400 text-[12.5px]">R1></span>
-                    <input type="text" id="cli-input" class="cli-input ml-2 text-[12.5px] font-bold text-white font-mono" autocomplete="off" spellcheck="false" placeholder="Digite um comando...">
+                    <input type="text" id="cli-input" aria-label="Comando do terminal" class="cli-input ml-2 text-[12.5px] font-bold text-white font-mono" autocomplete="off" spellcheck="false" placeholder="Digite um comando...">
                 </div>
             </div>
 
@@ -558,21 +501,21 @@
                         <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5"><i class="ph-fill ph-broadcast"></i> Servidor DHCPv4</span>
                         <label class="inline-flex items-center cursor-pointer">
                             <input type="checkbox" id="dhcp-enabled" class="sr-only peer" onchange="PropertiesManager.saveDHCPConfig()">
-                            <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500 relative"></div>
+                            <span class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500 relative"></span>
                         </label>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5 text-xs">
                         <div>
-                            <label class="text-[10px] text-slate-400 block mb-1">IP Inicial do Pool</label>
-                            <input type="text" id="dhcp-start" placeholder="192.168.1.50" class="w-full bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono text-slate-200 outline-none" onchange="PropertiesManager.saveDHCPConfig()">
+                            <label for="dhcp-start" class="text-[10px] text-slate-400 block mb-1">IP Inicial do Pool</label>
+                            <input type="text" id="dhcp-start" aria-label="Primeiro IP da faixa DHCP" placeholder="192.168.1.50" class="w-full bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono text-slate-200 outline-none" onchange="PropertiesManager.saveDHCPConfig()">
                         </div>
                         <div>
-                            <label class="text-[10px] text-slate-400 block mb-1">Máscara</label>
-                            <input type="text" id="dhcp-mask" placeholder="255.255.255.0" class="w-full bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono text-slate-200 outline-none" onchange="PropertiesManager.saveDHCPConfig()">
+                            <label for="dhcp-mask" class="text-[10px] text-slate-400 block mb-1">Máscara</label>
+                            <input type="text" id="dhcp-mask" aria-label="Máscara DHCP" placeholder="255.255.255.0" class="w-full bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono text-slate-200 outline-none" onchange="PropertiesManager.saveDHCPConfig()">
                         </div>
                         <div class="col-span-2">
-                            <label class="text-[10px] text-slate-400 block mb-1">Default Gateway Distribuído</label>
-                            <input type="text" id="dhcp-gw" placeholder="192.168.1.1" class="w-full bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono text-slate-200 outline-none" onchange="PropertiesManager.saveDHCPConfig()">
+                            <label for="dhcp-gw" class="text-[10px] text-slate-400 block mb-1">Default Gateway Distribuído</label>
+                            <input type="text" id="dhcp-gw" aria-label="Gateway DHCP" placeholder="192.168.1.1" class="w-full bg-black/80 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono text-slate-200 outline-none" onchange="PropertiesManager.saveDHCPConfig()">
                         </div>
                     </div>
                     <div class="text-[10px] text-slate-400 pt-1 border-t border-white/5" id="dhcp-leases-count">Concessões ativas: 0</div>
@@ -582,7 +525,7 @@
                 <div id="service-mac-box" class="hidden space-y-2.5 bg-black/35 p-4 rounded-2xl border border-white/5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">Tabela de Endereços MAC (CAM)</span>
-                        <button onclick="PropertiesManager.clearMacTable()" class="text-[10px] text-rose-400 hover:underline">Limpar Tabela</button>
+                        <button type="button" onclick="PropertiesManager.clearMacTable()" class="text-[10px] text-rose-400 hover:underline">Limpar Tabela</button>
                     </div>
                     <div id="mac-table-list" class="space-y-1.5 font-mono text-[11px]"></div>
                 </div>
@@ -600,39 +543,38 @@
         </aside>
 
         <!-- Painel Flutuante de Tráfego PDU (Inferior Direito) -->
-        <div id="pdu-panel" class="absolute bottom-6 right-4 md:right-6 w-[340px] md:w-[390px] glass-panel shadow-2xl rounded-2xl flex flex-col z-30 overflow-hidden transition-all duration-300 border-white/10 hidden">
+        <section id="pdu-panel" aria-label="Monitor de tráfego simulado" class="absolute bottom-6 right-4 md:right-6 w-[340px] md:w-[390px] glass-panel shadow-2xl rounded-2xl flex flex-col z-30 overflow-hidden transition-all duration-300 border-white/10 hidden">
             <div class="bg-black/80 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest border-b border-white/5 flex justify-between items-center text-slate-300">
                 <div class="flex items-center gap-2">
-                    <i class="ph-fill ph-broadcast text-sky-400 text-sm animate-pulse"></i> Sniffer PDU <span class="text-[9px] text-slate-500 normal-case font-normal">(Clique p/ inspecionar)</span>
+                    <i class="ph-fill ph-broadcast text-sky-400 text-sm animate-pulse"></i> Tráfego PDU
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="NetworkLogger.clear()" class="hover:text-rose-400 transition bg-white/5 hover:bg-white/10 border border-white/10 px-2 py-0.5 rounded-md outline-none">Limpar</button>
-                    <button onclick="document.getElementById('pdu-panel').classList.add('hidden')" class="hover:text-white transition bg-white/5 hover:bg-white/10 border border-white/10 px-1.5 py-0.5 rounded-md outline-none"><i class="ph ph-x"></i></button>
+                    <button type="button" onclick="NetworkLogger.clear()" class="hover:text-rose-400 transition bg-white/5 hover:bg-white/10 border border-white/10 px-2 py-0.5 rounded-md outline-none">Limpar</button>
+                    <button type="button" onclick="setTraffic(false)" aria-label="Fechar tráfego" class="hover:text-white transition bg-white/5 hover:bg-white/10 border border-white/10 px-1.5 py-0.5 rounded-md outline-none"><i class="ph ph-x"></i></button>
                 </div>
             </div>
             <div id="pdu-list" class="h-48 overflow-y-auto text-[12px] p-3 space-y-2 bg-black/30">
                 <div class="text-slate-500 text-center italic mt-14 font-mono text-[11px] placeholder-text">Aguardando tráfego ICMP/ARP/DHCP...</div>
             </div>
-        </div>
+        </section>
     </div>
 
-    <!-- Dock Inferior de Equipamentos & Cabos -->
-    <footer class="h-28 md:h-32 glass-panel border-t border-white/10 flex z-40 shadow-[0_-15px_40px_rgba(0,0,0,0.85)] shrink-0 bg-[#030305]/95 relative">
-        <div class="w-20 md:w-24 bg-black/50 border-r border-white/5 flex flex-col shrink-0 py-1.5 gap-1 items-center justify-center relative z-10">
-            <button onclick="CatalogManager.selectCategory('routers')" class="w-14 md:w-16 h-7 rounded-lg hover:bg-white/5 flex items-center justify-center transition group outline-none" id="cat-routers" title="Roteadores">
+    <footer class="lab-dock" aria-label="Catálogo">
+        <div class="lab-categories" role="group" aria-label="Categorias de equipamentos">
+            <button type="button" aria-label="Roteadores" onclick="CatalogManager.selectCategory('routers')" class="w-14 md:w-16 h-7 rounded-lg hover:bg-white/5 flex items-center justify-center transition group outline-none" id="cat-routers" title="Roteadores">
                 <i class="ph ph-cpu text-lg md:text-xl text-slate-500 group-hover:text-rose-500 transition-colors"></i>
             </button>
-            <button onclick="CatalogManager.selectCategory('switches')" class="w-14 md:w-16 h-7 rounded-lg hover:bg-white/5 flex items-center justify-center transition group outline-none" id="cat-switches" title="Switches">
+            <button type="button" aria-label="Switches" onclick="CatalogManager.selectCategory('switches')" class="w-14 md:w-16 h-7 rounded-lg hover:bg-white/5 flex items-center justify-center transition group outline-none" id="cat-switches" title="Switches">
                 <i class="ph ph-share-network text-lg md:text-xl text-slate-500 group-hover:text-emerald-500 transition-colors"></i>
             </button>
-            <button onclick="CatalogManager.selectCategory('end_devices')" class="w-14 md:w-16 h-7 rounded-lg flex items-center justify-center transition group bg-white/10 outline-none border border-white/5" id="cat-end_devices" title="Dispositivos Finais">
+            <button type="button" aria-label="Dispositivos finais" onclick="CatalogManager.selectCategory('end_devices')" class="w-14 md:w-16 h-7 rounded-lg flex items-center justify-center transition group bg-white/10 outline-none border border-white/5" id="cat-end_devices" title="Dispositivos Finais">
                 <i class="ph ph-desktop text-lg md:text-xl text-sky-400 transition-colors"></i>
             </button>
-            <button onclick="CatalogManager.selectCategory('connections')" class="w-14 md:w-16 h-7 rounded-lg hover:bg-white/5 flex items-center justify-center transition group outline-none" id="cat-connections" title="Cabos & Conexões">
+            <button type="button" aria-label="Cabos" onclick="CatalogManager.selectCategory('connections')" class="w-14 md:w-16 h-7 rounded-lg hover:bg-white/5 flex items-center justify-center transition group outline-none" id="cat-connections" title="Cabos & Conexões">
                 <i class="ph ph-lightning text-lg md:text-xl text-slate-500 group-hover:text-amber-500 transition-colors"></i>
             </button>
         </div>
-        <div class="flex-1 px-4 md:px-6 py-3 flex gap-3.5 md:gap-5 overflow-x-auto items-center bg-transparent relative z-10" id="equipment-list"></div>
+        <div id="equipment-list" aria-label="Equipamentos" role="group"></div>
     </footer>
 
     <script>
@@ -657,7 +599,7 @@
                 Toast.show(this.enabled ? 'Áudio ativado' : 'Áudio silenciado', 'info', 1800);
             },
             play(type) {
-                if (!this.enabled) return;
+                if (!this.enabled || navigator.userActivation?.hasBeenActive === false) return;
                 try {
                     this.init();
                     if (!this.ctx) return;
@@ -913,7 +855,7 @@
                 const cy = centerY !== null ? centerY - ws.top : ws.height / 2;
 
                 const oldScale = State.viewport.scale;
-                const newScale = Math.max(0.45, Math.min(2.0, oldScale + delta));
+                const newScale = Math.max(0.25, Math.min(2.0, oldScale + delta));
                 if (oldScale === newScale) return;
 
                 State.viewport.x = cx - (cx - State.viewport.x) * (newScale / oldScale);
@@ -925,6 +867,23 @@
                 State.viewport.x = 0;
                 State.viewport.y = 0;
                 State.viewport.scale = 1;
+                this.apply();
+            },
+            fit() {
+                const { devices, zones, viewport } = State;
+                const bounds = [
+                    ...devices.map(({x, y}) => [x - 48, y - 48, x + 48, y + 58]),
+                    ...zones.map(({x, y, w, h}) => [x, y, x + w, y + h]),
+                ];
+                if (!bounds.length) return this.reset();
+                const left = Math.min(...bounds.map(b => b[0]));
+                const top = Math.min(...bounds.map(b => b[1]));
+                const width = Math.max(...bounds.map(b => b[2])) - left;
+                const height = Math.max(...bounds.map(b => b[3])) - top;
+                const ws = document.getElementById('workspace');
+                viewport.scale = Math.max(0.25, Math.min(1, (ws.clientWidth - 30) / width, (ws.clientHeight - 34) / height));
+                viewport.x = (ws.clientWidth - width * viewport.scale) / 2 - left * viewport.scale;
+                viewport.y = (ws.clientHeight - height * viewport.scale) / 2 - top * viewport.scale;
                 this.apply();
             },
             toggleSnap() {
@@ -1013,8 +972,11 @@
                 State.pingSourceDevice = null;
                 if (tool === 'cable') State.selectedCableType = cableType;
                 
-                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('tool-active'));
-                document.getElementById('tool-' + tool)?.classList.add('tool-active');
+                document.querySelectorAll('.tool-btn').forEach(b => {
+                    const active = b.id === 'tool-' + tool;
+                    b.classList.toggle('tool-active', active);
+                    b.setAttribute('aria-pressed', active);
+                });
                 document.querySelectorAll('.equipment-item').forEach(el => {
                     el.className = el.className.replace(/ring-2 ring-\w+-500 bg-white\/10/g, '');
                 });
@@ -1042,7 +1004,8 @@
         const CatalogManager = {
             selectCategory(cat) {
                 State.currentCategory = cat;
-                document.querySelectorAll('footer .w-20 button, footer .w-24 button').forEach(b => {
+                document.querySelectorAll('.lab-categories button').forEach(b => {
+                    b.setAttribute('aria-pressed', b.id === 'cat-' + cat);
                     b.classList.remove('bg-white/10', 'border', 'border-white/5');
                     const i = b.querySelector('i');
                     if (i) i.className = i.className.replace(/text-(rose|emerald|sky|purple|amber)-500/g, 'text-slate-500');
@@ -1063,6 +1026,7 @@
                 list.innerHTML = '';
                 CATEGORIES[State.currentCategory].forEach(item => {
                     const btn = document.createElement('button');
+                    btn.type = 'button';
                     btn.className = `equipment-item flex flex-col items-center justify-center w-22 md:w-24 h-[84px] md:h-[90px] bg-black/45 border border-white/5 rounded-2xl hover:bg-white/10 transition-all shrink-0 outline-none group shadow-lg px-2`;
                     btn.innerHTML = `
                         <div class="w-9 h-9 mb-1.5 transition-transform duration-300 group-hover:-translate-y-1 flex items-center justify-center text-2xl md:text-3xl opacity-85 group-hover:opacity-100">${ICONS[item.type]}</div>
@@ -1092,21 +1056,23 @@
         // 10. SELETOR DE PORTAS FÍSICAS (PORT PICKER)
         // ==========================================
         const PortPicker = {
+            returnFocus: null,
             show(clientX, clientY, dev, onSelectPort) {
                 const menu = document.getElementById('port-picker-menu');
                 const list = document.getElementById('pp-list');
-                document.getElementById('pp-header').innerHTML = `<span>${dev.name} — Porta</span>`;
+                this.returnFocus = document.getElementById(dev.id);
+                document.getElementById('pp-header').textContent = `${dev.name} — Porta`;
                 
                 list.innerHTML = dev.interfaces.map((intf, idx) => {
                     const busy = Boolean(intf.connectedTo);
                     return `
-                        <div class="context-item ${busy ? 'disabled' : ''}" data-idx="${idx}">
+                        <button type="button" class="context-item ${busy ? 'disabled' : ''}" data-idx="${idx}" ${busy ? 'disabled' : ''}>
                             <span class="font-mono text-xs flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full ${busy ? 'bg-rose-500' : 'bg-emerald-400'}"></span>
                                 ${intf.name}
                             </span>
                             <span class="text-[9px] font-mono text-slate-400">${busy ? 'Em uso' : (intf.ip || 'Livre')}</span>
-                        </div>
+                        </button>
                     `;
                 }).join('');
 
@@ -1119,14 +1085,18 @@
                     };
                 });
 
-                const safeX = Math.min(clientX, window.innerWidth - 225);
-                const safeY = Math.min(clientY, window.innerHeight - 260);
+                const safeX = Math.max(0, Math.min(clientX, window.innerWidth - 225));
+                const safeY = Math.max(0, Math.min(clientY, window.innerHeight - 260));
                 menu.style.left = safeX + 'px';
                 menu.style.top = safeY + 'px';
                 menu.classList.remove('hidden');
+                list.querySelector('button:not(:disabled)')?.focus();
             },
             hide() {
-                document.getElementById('port-picker-menu').classList.add('hidden');
+                const menu = document.getElementById('port-picker-menu');
+                if (menu.contains(document.activeElement)) this.returnFocus?.focus();
+                menu.classList.add('hidden');
+                this.returnFocus = null;
             }
         };
 
@@ -1171,10 +1141,19 @@
                 this.renderServicesTab();
                 this.renderPortsSummary();
                 CLIManager.render();
-                document.getElementById('properties-panel').classList.remove('translate-x-full');
+                const panel = document.getElementById('properties-panel');
+                panel.inert = false;
+                panel.classList.remove('translate-x-full');
+                if (document.activeElement.id === dev.id) panel.querySelector('button').focus();
             },
             close() {
-                document.getElementById('properties-panel').classList.add('translate-x-full');
+                const panel = document.getElementById('properties-panel');
+                if (panel.contains(document.activeElement)) {
+                    const node = document.getElementById(State.activeDevice?.id);
+                    (node || document.getElementById('workspace')).focus();
+                }
+                panel.inert = true;
+                panel.classList.add('translate-x-full');
                 State.activeDevice = null;
             },
             switchTab(tab) {
@@ -1182,6 +1161,7 @@
                 tabs.forEach(t => {
                     const panel = document.getElementById('tab-' + t);
                     const btn = document.getElementById('tab-btn-' + t);
+                    btn.setAttribute('aria-pressed', t === tab);
                     if (t === tab) {
                         panel.classList.remove('hidden');
                         if (t === 'cli') panel.classList.add('flex');
@@ -1360,7 +1340,7 @@
                 list.innerHTML = State.activeDevice.staticRoutes.map((r, idx) => `
                     <div class="flex items-center justify-between bg-black/50 px-2.5 py-1.5 rounded-lg border border-white/5 text-slate-300">
                         <span>S ${r.dest} [${r.mask}] via ${r.nextHop}</span>
-                        <button onclick="PropertiesManager.removeStaticRoute(${idx})" class="text-rose-400 hover:text-rose-300"><i class="ph ph-trash"></i></button>
+                        <button type="button" onclick="PropertiesManager.removeStaticRoute(${idx})" class="text-rose-400 hover:text-rose-300"><i class="ph ph-trash"></i></button>
                     </div>
                 `).join('');
             },
@@ -1616,8 +1596,7 @@
         // ==========================================
         const NetworkLogger = {
             log(src, dest, type, status, osiDetails = null) {
-                const panel = document.getElementById('pdu-panel');
-                panel.classList.remove('hidden');
+                setTraffic(true);
                 const list = document.getElementById('pdu-list');
                 const placeholder = list.querySelector('.placeholder-text');
                 if (placeholder) placeholder.remove();
@@ -1630,13 +1609,13 @@
                     : (type.includes('DHCP') ? 'text-sky-400 bg-sky-500/10 border-sky-500/30 hover:bg-sky-500/15' : 'text-rose-400 bg-rose-500/10 border-rose-500/30 hover:bg-rose-500/15');
                 
                 let html = `
-                    <div onclick="NetworkLogger.inspectPDU(${logIdx})" class="cursor-pointer border rounded-xl px-3 py-2 flex items-center justify-between shadow-md ${color} animate-slide-up transition">
-                        <div class="flex flex-col gap-0.5">
+                    <button type="button" onclick="NetworkLogger.inspectPDU(${logIdx})" class="w-full text-left cursor-pointer border rounded-xl px-3 py-2 flex items-center justify-between shadow-md ${color} transition">
+                        <span class="flex flex-col gap-0.5">
                             <span class="font-bold font-mono tracking-tight text-[11.5px] flex items-center gap-1.5">${type} <i class="ph ph-magnifying-glass text-[10px] opacity-60"></i></span>
                             <span class="text-[10px] text-slate-300 font-mono flex items-center gap-1.5">${src} <i class="ph ph-arrow-right text-slate-500"></i> ${dest}</span>
-                        </div>
+                        </span>
                         <span class="font-bold text-[9px] uppercase tracking-widest bg-black/60 px-2 py-1 rounded-md border border-white/5">${status}</span>
-                    </div>
+                    </button>
                 `;
                 list.insertAdjacentHTML('afterbegin', html);
             },
@@ -1721,7 +1700,8 @@
             },
 
             renderDevice(dev) {
-                const el = document.createElement('div');
+                const el = document.createElement('button');
+                el.type = 'button';
                 el.className = 'device animate-pop-in';
                 el.id = dev.id;
                 el.style.left = dev.x + 'px';
@@ -1730,10 +1710,12 @@
                 let primaryIp = dev.interfaces.find(i => i.ip)?.ip || '';
                 let dhcpTag = dev.dhcpServer?.enabled ? `<span class="dhcp-badge" title="Servidor DHCP Ativo">DHCP</span>` : '';
                 el.innerHTML = `
-                    <div class="device-icon-wrapper">${ICONS[dev.typeStr]}${dhcpTag}</div>
-                    <div class="device-label">${dev.name}</div>
-                    ${dev.isLayer3 && primaryIp ? `<div class="device-ip-label">${primaryIp}</div>` : ''}
+                    <span class="device-icon-wrapper">${ICONS[dev.typeStr]}${dhcpTag}</span>
+                    <span class="device-label"></span>
+                    ${dev.isLayer3 && primaryIp ? '<span class="device-ip-label"></span>' : ''}
                 `;
+                el.querySelector('.device-label').textContent = dev.name;
+                if (dev.isLayer3 && primaryIp) el.querySelector('.device-ip-label').textContent = primaryIp;
 
                 const startDrag = () => { if (State.selectedTool === 'pointer') State.draggingDevice = dev; };
                 el.addEventListener('mousedown', e => { if (e.button === 0) startDrag(); });
@@ -1750,6 +1732,9 @@
                     ContextMenu.hide();
                     PortPicker.hide();
                     SoundFX.play('click');
+                    const rect = el.getBoundingClientRect();
+                    const x = e.detail ? e.clientX : rect.left + rect.width / 2;
+                    const y = e.detail ? e.clientY : rect.top + rect.height / 2;
                     
                     if (State.selectedTool === 'pointer') {
                         State.devices.forEach(d => document.getElementById(d.id)?.classList.remove('selected'));
@@ -1759,7 +1744,7 @@
                         this.deleteDevice(dev);
                     } else if (State.selectedTool === 'cable') {
                         if (!State.cableSourceDevice) {
-                            PortPicker.show(e.clientX, e.clientY, dev, (portIdx) => {
+                            PortPicker.show(x, y, dev, (portIdx) => {
                                 State.cableSourceDevice = dev;
                                 State.cableSourcePortIdx = portIdx;
                                 el.classList.add('cable-src');
@@ -1769,7 +1754,7 @@
                                 ToolManager.updateStatus(`${dev.name} [${dev.interfaces[portIdx].name}] -> Escolha destino`, 'bg-amber-500 animate-pulse');
                             });
                         } else if (State.cableSourceDevice.id !== dev.id) {
-                            PortPicker.show(e.clientX, e.clientY, dev, (targetPortIdx) => {
+                            PortPicker.show(x, y, dev, (targetPortIdx) => {
                                 this.createLink(State.cableSourceDevice, dev, State.selectedCableType, State.cableSourcePortIdx, targetPortIdx);
                                 document.getElementById(State.cableSourceDevice.id)?.classList.remove('cable-src');
                                 State.cableSourceDevice = null;
@@ -2242,7 +2227,7 @@
 
             animatePacketSVG(pathNodes, isError = false, customClass = '') {
                 return new Promise(resolve => {
-                    if (!pathNodes || pathNodes.length < 1) { resolve(); return; }
+                    if (!pathNodes?.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { resolve(); return; }
                     
                     const pktLayer = document.getElementById('packets-layer');
                     const pkt = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -2578,6 +2563,7 @@
                 HistoryManager.undoStack = [];
                 HistoryManager.redoStack = [];
                 HistoryManager.push();
+                ViewportManager.fit();
             }
         };
 
@@ -2586,7 +2572,6 @@
         // ==========================================
         function showModal(title, message, type = 'info', onConfirm = null, isHtml = false) {
             const modal = document.getElementById('custom-modal');
-            const content = document.getElementById('custom-modal-content');
             document.getElementById('modal-title').innerText = title;
             const msgEl = document.getElementById('modal-message');
             if (isHtml) msgEl.innerHTML = message;
@@ -2595,26 +2580,26 @@
 
             if (type === 'confirm') {
                 actions.innerHTML = `
-                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-white/10 transition outline-none">Cancelar</button>
-                    <button id="modal-confirm-btn" class="px-5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 transition outline-none shadow-[0_0_15px_rgba(225,29,72,0.4)]">Confirmar</button>
+                    <button type="button" onclick="closeModal()" autofocus>Cancelar</button>
+                    <button type="button" id="modal-confirm-btn">Confirmar</button>
                 `;
                 document.getElementById('modal-confirm-btn').onclick = () => { if (onConfirm) onConfirm(); closeModal(); };
             } else {
-                actions.innerHTML = `<button onclick="closeModal()" class="px-6 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition outline-none">Fechar</button>`;
+                actions.innerHTML = `<button type="button" onclick="closeModal()" autofocus>Fechar</button>`;
             }
 
-            modal.classList.remove('hidden');
-            void modal.offsetWidth;
-            modal.classList.remove('opacity-0');
-            content.classList.remove('scale-95');
+            if (!modal.open) modal.showModal();
         }
 
         function closeModal() {
-            const m = document.getElementById('custom-modal');
-            const c = document.getElementById('custom-modal-content');
-            m.classList.add('opacity-0');
-            c.classList.add('scale-95');
-            setTimeout(() => m.classList.add('hidden'), 280);
+            document.getElementById('custom-modal').close();
+        }
+
+        function setTraffic(open) {
+            document.getElementById('pdu-panel').classList.toggle('hidden', !open);
+            const button = document.getElementById('show-traffic');
+            button.setAttribute('aria-expanded', open);
+            if (!open) button.focus();
         }
 
         function promptClearWorkspace() {
@@ -2635,6 +2620,7 @@
 
         // Atalhos de Teclado
         window.addEventListener('keydown', e => {
+            if (document.getElementById('custom-modal').open || e.target.matches('select, textarea')) return;
             if (e.target.tagName === 'INPUT' && e.target.id !== 'cli-input') return;
             if (e.target.id === 'cli-input') return CLIManager.handleInput(e);
 
@@ -2646,7 +2632,7 @@
             if (e.key.toLowerCase() === 'c' && document.activeElement.tagName !== 'INPUT') ToolManager.set('cable');
             if (e.key.toLowerCase() === 'p' && document.activeElement.tagName !== 'INPUT') ToolManager.set('ping');
             if (e.key.toLowerCase() === 'z' && document.activeElement.tagName !== 'INPUT') ToolManager.set('zone');
-            if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); ToolManager.set('pan'); }
+            if (e.code === 'Space' && !e.target.closest('button, input')) { e.preventDefault(); ToolManager.set('pan'); }
         });
 
         // Interação com o Workspace
@@ -2658,12 +2644,13 @@
             ViewportManager.zoom(delta, e.clientX, e.clientY);
         }, { passive: false });
 
-        workspaceEl.addEventListener('mousedown', e => {
+        workspaceEl.addEventListener('pointerdown', e => {
             if (e.button === 1 || (e.button === 0 && State.selectedTool === 'pan' && !e.target.closest('.device'))) {
                 State.viewport.isPanning = true;
                 State.viewport.panStartX = e.clientX - State.viewport.x;
                 State.viewport.panStartY = e.clientY - State.viewport.y;
                 workspaceEl.style.cursor = 'grabbing';
+                workspaceEl.setPointerCapture(e.pointerId);
             }
         });
 
@@ -2767,8 +2754,20 @@
 
         workspaceEl.addEventListener('mousemove', e => handlePointerMove(e.clientX, e.clientY));
         workspaceEl.addEventListener('touchmove', e => {
-            if (e.touches.length === 1) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            if (!State.viewport.isPanning && e.touches.length === 1) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
+        workspaceEl.addEventListener('pointermove', e => {
+            if (e.pointerType !== 'mouse' && State.viewport.isPanning) handlePointerMove(e.clientX, e.clientY);
+        });
+        workspaceEl.addEventListener('keydown', e => {
+            if (e.target !== workspaceEl) return;
+            const offset = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
+            if (!offset) return;
+            e.preventDefault();
+            State.viewport.x += offset[0];
+            State.viewport.y += offset[1];
+            ViewportManager.apply();
+        });
 
         const endPointerActions = () => {
             if (State.draggingDevice || State.draggingZone) {
@@ -2784,9 +2783,11 @@
 
         window.addEventListener('mouseup', endPointerActions);
         window.addEventListener('touchend', endPointerActions);
+        workspaceEl.addEventListener('pointercancel', endPointerActions);
 
         // Inicialização
         window.onload = () => {
+            ToolManager.set('pointer');
             CatalogManager.selectCategory('routers');
             TopologyManager.loadPreset('default');
         };
