@@ -1413,11 +1413,15 @@
                 const buf = State.cliHistoryBuffer[State.activeDevice.id];
                 const input = e.target;
                 
-                if (e.key === 'Tab') {
-                    e.preventDefault();
+                if (e.key === 'Escape') {
+                    PropertiesManager.close();
+                } else if (e.key === 'Tab') {
                     let val = input.value.toLowerCase();
-                    let match = CLI_COMMANDS.find(c => c.startsWith(val));
-                    if (match) input.value = match + ' ';
+                    let match = !e.shiftKey && val.trim() && CLI_COMMANDS.find(c => c.startsWith(val));
+                    if (match) {
+                        e.preventDefault();
+                        input.value = match + ' ';
+                    }
                 } else if (e.key === 'Enter') {
                     let cmd = input.value.trim();
                     input.value = '';
