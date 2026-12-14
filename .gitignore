@@ -28,3 +28,6 @@ dist/
 build/
 _site/
 .cache/
+node_modules/
+test-results/
+playwright-report/

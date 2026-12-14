@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101915">
+    <meta name="description" content="Explore os quatro laboratórios simulados do SwitchLab.">
+    <title>SwitchLab — Introdução</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/archive.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script type="module" src="assets/offline.js"></script>
+    <script type="module" src="assets/rack-view.js"></script>
+</head>
+<body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="rail wrap">
+        <a class="wordmark" href="introducao.html"><img src="assets/mark.svg" alt="" width="36" height="36"> SWITCHLAB</a>
+        <nav aria-label="Navegação principal">
+            <a href="#laboratorios">Laboratórios</a>
+            <a href="comandos.html">Comandos</a>
+            <a href="inspector.html">Inspetor PDU</a>
+            <a href="index.html">Abrir bancada</a>
+        </nav>
+    </header>
+    <main id="conteudo" class="wrap" tabindex="-1">
+        <section class="opening" aria-labelledby="hero-title">
+            <p class="signal">01 / CADERNO DE REDES</p>
+            <h1 id="hero-title">Do enlace <em>ao pacote.</em></h1>
+            <div class="opening-copy">
+                <p>Monte uma topologia, acompanhe o tráfego simulado e veja como cada dispositivo participa do caminho.</p>
+                <a class="action primary" href="index.html">Abrir bancada</a>
+            </div>
+        </section>
+        <figure class="plate">
+            <header><span class="signal">FIG. 01</span><span>Switch conceitual</span></header>
+            <div class="rack-frame" id="rack-frame">
+                <img src="assets/rack.svg" alt="Esquema frontal de um switch com oito portas e indicadores de enlace" width="720" height="320">
+            </div>
+            <figcaption>
+                <p>Ilustração didática; não representa um modelo comercial.</p>
+                <div id="rack-controls" hidden>
+                    <button class="action" id="rack-toggle" type="button" aria-pressed="false">Modelo 3D</button>
+                    <button class="action" id="rack-rotate" type="button" hidden>Girar vista</button>
+                </div>
+                <p id="rack-status" role="status"></p>
+            </figcaption>
+        </figure>
+        <section id="laboratorios" class="chapters" aria-labelledby="labs-title">
+            <div class="chapter-title">
+                <p class="signal">02 / TOPOLOGIAS</p>
+                <h2 id="labs-title">Quatro pontos de partida</h2>
+                <p>A bancada roda no navegador e não envia pacotes a dispositivos reais.</p>
+                <a href="laboratorios.html">Ver roteiros guiados</a>
+            </div>
+            <ul class="chapter-grid">
+                <li><a href="index.html?lab=default"><small>01 / ENLACE</small><strong>Núcleo e WAN</strong><span>Explore a LAN e o roteador central.</span></a></li>
+                <li><a href="index.html?lab=dual_lan"><small>02 / REDE</small><strong>Roteamento Dual-LAN</strong><span>Compare os caminhos dentro e entre sub-redes.</span></a></li>
+                <li><a href="index.html?lab=mesh_wan"><small>03 / ROTAS</small><strong>Backbone e rotas</strong><span>Inspecione o próximo salto nos roteadores.</span></a></li>
+                <li><a href="index.html?lab=dhcp_lab"><small>04 / ENDEREÇO</small><strong>Servidor DHCP</strong><span>Acompanhe a atribuição automática de endereço.</span></a></li>
+            </ul>
+        </section>
+    </main>
+    <footer class="rail wrap"><a href="#conteudo">Voltar ao início</a><a href="acessibilidade.html">Acessibilidade</a><a href="index.html">Bancada SwitchLab</a></footer>
+</body>
+</html>

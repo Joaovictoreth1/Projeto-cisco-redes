@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 24V0h24" fill="none" stroke="#294338"/>
+    </pattern>
+    <pattern id="ports" x="176" y="131" width="52" height="49" patternUnits="userSpaceOnUse">
+      <rect x="4" y="12" width="37" height="33" rx="3" fill="#101915" stroke="#8ca298"/>
+      <path d="M12 19h21M12 23h21" stroke="#65776f"/>
+      <circle cx="8" cy="5" r="2.5" fill="#a9efcc"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="320" fill="#13221a"/>
+  <rect width="720" height="320" fill="url(#grid)"/>
+  <rect x="100" y="107" width="520" height="100" rx="8" fill="#253b31" stroke="#80978b"/>
+  <path d="M112 197h496M115 117h490" stroke="#546e60"/>
+  <circle cx="129" cy="153" r="5" fill="#a9efcc"/>
+  <circle cx="129" cy="175" r="5" fill="#e0b875"/>
+  <rect x="176" y="131" width="416" height="49" fill="url(#ports)"/>
+  <path d="M101 237h518M101 228v18m518-18v18" stroke="#80978b"/>
+</svg>

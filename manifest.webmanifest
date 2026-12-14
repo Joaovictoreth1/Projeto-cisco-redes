@@ -1,0 +1,12 @@
+{
+    "id": "./",
+    "name": "SwitchLab — Bancada de redes",
+    "short_name": "SwitchLab",
+    "lang": "pt-BR",
+    "scope": "./",
+    "start_url": "./",
+    "display": "standalone",
+    "background_color": "#101915",
+    "theme_color": "#101915",
+    "icons": [{ "src": "assets/mark.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
