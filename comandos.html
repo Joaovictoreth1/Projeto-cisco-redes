@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Referência dos comandos emulados no SwitchLab.">
+    <title>Comandos — SwitchLab</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/archive.css">
+    <script type="module" src="assets/reference.js"></script>
+</head>
+<body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="rail wrap">
+        <a class="wordmark" href="introducao.html">SWITCHLAB</a>
+        <nav aria-label="Navegação principal">
+            <a href="laboratorios.html">Roteiros</a>
+            <a href="inspector.html">Inspetor PDU</a>
+            <a href="index.html">Bancada</a>
+        </nav>
+    </header>
+    <main id="conteudo" class="wrap guide" tabindex="-1">
+        <p class="signal">SWITCHLAB / TERMINAL</p>
+        <h1>Comandos da bancada</h1>
+        <p class="guide-lead">O terminal emula um subconjunto de comandos. Use-os somente na topologia do navegador.</p>
+        <section class="guide-section" aria-labelledby="reference-title">
+            <h2 id="reference-title">Referência rápida</h2>
+            <div id="reference-search" hidden>
+                <label for="term">Buscar comando, dispositivo ou efeito</label>
+                <input id="term" type="search" autocomplete="off">
+                <p id="matches" role="status"></p>
+            </div>
+            <dl id="reference-list" class="reading-grid">
+                <div>
+                    <dt><code>ipconfig</code></dt>
+                    <dd><small>Estação</small><p>Exibe endereço, máscara e gateway.</p></dd>
+                </div>
+                <div>
+                    <dt><code>ipconfig /renew</code></dt>
+                    <dd><small>Estação</small><p>Solicita um endereço ao DHCP simulado.</p></dd>
+                </div>
+                <div>
+                    <dt><code>arp -a</code></dt>
+                    <dd><small>Estação</small><p>Lista vizinhos IPv4 aprendidos.</p></dd>
+                </div>
+                <div>
+                    <dt><code>traceroute &lt;IP&gt;</code></dt>
+                    <dd><small>Estação</small><p>Consulta os saltos simulados até o destino.</p></dd>
+                </div>
+                <div>
+                    <dt><code>ping &lt;IP&gt;</code></dt>
+                    <dd><small>Estação e roteador</small><p>Executa um teste ICMP simulado.</p></dd>
+                </div>
+                <div>
+                    <dt><code>show ip interface brief</code></dt>
+                    <dd><small>Roteador e switch</small><p>Resume endereços e estado das interfaces.</p></dd>
+                </div>
+                <div>
+                    <dt><code>show running-config</code></dt>
+                    <dd><small>Roteador e switch</small><p>Exibe a configuração atual.</p></dd>
+                </div>
+                <div>
+                    <dt><code>show ip route</code></dt>
+                    <dd><small>Roteador e switch</small><p>Lista redes conectadas e rotas estáticas.</p></dd>
+                </div>
+                <div>
+                    <dt><code>show mac address-table</code></dt>
+                    <dd><small>Switch</small><p>Exibe os endereços MAC aprendidos pelo switch.</p></dd>
+                </div>
+                <div>
+                    <dt><code>enable</code></dt>
+                    <dd><small>Roteador e switch</small><p>Entra no modo privilegiado.</p></dd>
+                </div>
+                <div>
+                    <dt><code>configure terminal</code></dt>
+                    <dd><small>Roteador e switch</small><p>Entra na configuração a partir do modo privilegiado.</p></dd>
+                </div>
+                <div>
+                    <dt><code>interface &lt;porta&gt;</code></dt>
+                    <dd><small>Roteador e switch</small><p>Seleciona a interface no modo de configuração.</p></dd>
+                </div>
+                <div>
+                    <dt><code>shutdown</code></dt>
+                    <dd><small>Roteador e switch</small><p>Desativa administrativamente a interface selecionada.</p></dd>
+                </div>
+                <div>
+                    <dt><code>no shutdown</code></dt>
+                    <dd><small>Roteador e switch</small><p>Reativa administrativamente a interface selecionada.</p></dd>
+                </div>
+                <div>
+                    <dt><code>ip address &lt;IP&gt; &lt;máscara&gt;</code></dt>
+                    <dd><small>Roteador</small><p>Configura o endereço da interface selecionada.</p></dd>
+                </div>
+                <div>
+                    <dt><code>ip route &lt;rede&gt; &lt;máscara&gt; &lt;próximo-salto&gt;</code></dt>
+                    <dd><small>Roteador</small><p>Adiciona rota estática em configuração global.</p></dd>
+                </div>
+                <div>
+                    <dt><code>end</code></dt>
+                    <dd><small>Roteador e switch</small><p>Retorna da configuração ao modo privilegiado.</p></dd>
+                </div>
+                <div>
+                    <dt><code>help</code></dt>
+                    <dd><small>Estação, roteador e switch</small><p>Mostra a ajuda correspondente ao dispositivo.</p></dd>
+                </div>
+            </dl>
+        </section>
+        <section class="guide-section" aria-labelledby="modes">
+            <h2 id="modes">Leia o prompt antes de alterar a topologia</h2>
+            <p>Em roteadores e switches, <code>&gt;</code> indica o modo de usuário e <code>#</code> o privilegiado. <code>(config)#</code> indica configuração global e <code>(config-if)#</code> a configuração de uma interface.</p>
+            <p>As setas percorrem o histórico e Tab completa prefixos. Consulte <a href="acessibilidade.html">os controles por teclado</a> para sair do campo sem executar comandos.</p>
+        </section>
+    </main>
+    <footer class="rail wrap"><a href="introducao.html">Introdução</a><a href="acessibilidade.html">Acessibilidade</a></footer>
+</body>
+</html>

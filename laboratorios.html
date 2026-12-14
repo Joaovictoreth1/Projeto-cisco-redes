@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Abra uma topologia de exemplo e compare a observação com o que o simulador mostra.">
+    <title>Laboratórios guiados — SwitchLab</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/archive.css">
+    <script type="module" src="assets/observations.js"></script>
+</head>
+<body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="rail wrap">
+        <a class="wordmark" href="introducao.html">SWITCHLAB</a>
+        <nav aria-label="Navegação principal">
+            <a href="laboratorios.html">Roteiros</a>
+            <a href="comandos.html">Comandos</a>
+            <a href="index.html">Bancada</a>
+        </nav>
+    </header>
+    <main id="conteudo" class="wrap guide" tabindex="-1">
+        <p class="signal">SWITCHLAB / GUIA</p>
+        <h1>Laboratórios guiados</h1>
+        <p class="guide-lead">Abra uma topologia de exemplo e compare a observação com o que o simulador mostra.</p>
+        <nav class="jump" aria-label="Escolher roteiro">
+            <a href="#nucleo">Núcleo e WAN</a>
+            <a href="#dual">Dual-LAN</a>
+            <a href="#backbone">Backbone</a>
+            <a href="#dhcp">DHCP</a>
+        </nav>
+        <section class="guide-section" id="nucleo" aria-labelledby="nucleo-title">
+            <p class="signal">01 / ENLACE</p>
+            <h2 id="nucleo-title">Núcleo e WAN</h2>
+            <p>Host-01 e Srv-Web compartilham a rede <code>192.168.1.0/24</code>. Ambos chegam ao switch SW-Dist; R1-Core liga a LAN ao enlace WAN do cenário.</p>
+            <ol>
+                <li>Abra a bancada e localize Host-01, SW-Dist e Srv-Web no mapa.</li>
+                <li>Abra as propriedades de Host-01 e compare o endereço com o destino <code>192.168.1.100</code>.</li>
+                <li>No terminal de Host-01, use <code>ping 192.168.1.100</code>. Inspecione os eventos e compare com a topologia.</li>
+            </ol>
+            <details><summary>O que observar</summary><p>O tráfego entre os dois hosts do mesmo segmento passa pelo switch sem precisar seguir pela WAN. Use <code>arp -a</code> em Host-01 para ler os vizinhos aprendidos.</p></details>
+            <a class="action" href="index.html?lab=default">Praticar Núcleo e WAN</a>
+        </section>
+        <section class="guide-section" id="dual" aria-labelledby="dual-title">
+            <p class="signal">02 / GATEWAY</p>
+            <h2 id="dual-title">Roteamento Dual-LAN</h2>
+            <p>PC-Admin está na rede <code>192.168.10.0/24</code> e DB-Server na rede <code>192.168.20.0/24</code>.</p>
+            <ol>
+                <li>Abra o terminal de R-Gateway e rode <code>show ip interface brief</code>.</li>
+                <li>Associe <code>192.168.10.1</code> e <code>192.168.20.1</code> às duas redes.</li>
+                <li>No terminal de PC-Admin, use <code>ping 192.168.20.50</code>. Procure R-Gateway no percurso.</li>
+            </ol>
+            <details><summary>O que observar</summary><p>Como o destino está em outra rede, o host encaminha para o gateway, que tem interfaces nas duas redes do exemplo.</p></details>
+            <a class="action" href="index.html?lab=dual_lan">Praticar Dual-LAN</a>
+        </section>
+        <section class="guide-section" id="backbone" aria-labelledby="backbone-title">
+            <p class="signal">03 / PRÓXIMO SALTO</p>
+            <h2 id="backbone-title">Backbone e rotas</h2>
+            <p>R-SP e R-RJ estão ligados pela rede <code>10.0.12.0/30</code>. Cada roteador tem uma rota estática para a rede atrás do outro.</p>
+            <ol>
+                <li>Em R-SP, use <code>show ip route</code> para localizar a entrada que começa com <code>S</code>.</li>
+                <li>Compare o próximo salto com o endereço de R-RJ no mesmo enlace.</li>
+                <li>Em Client-SP, use <code>traceroute 172.16.2.20</code> e compare os saltos com o mapa.</li>
+            </ol>
+            <details><summary>O que observar</summary><p>A rota para <code>172.16.2.0/24</code> aponta para <code>10.0.12.2</code>. O próximo salto não é o endereço final de Cloud-RJ.</p></details>
+            <a class="action" href="index.html?lab=mesh_wan">Praticar Backbone</a>
+        </section>
+        <section class="guide-section" id="dhcp" aria-labelledby="dhcp-title">
+            <p class="signal">04 / CONCESSÃO</p>
+            <h2 id="dhcp-title">Servidor DHCP</h2>
+            <p>R-DHCP oferece endereços a partir de <code>10.10.0.100</code> para esta topologia. As estações começam sem IPv4 configurado.</p>
+            <ol>
+                <li>Abra o terminal de Estacao-1 e consulte <code>ipconfig</code>.</li>
+                <li>Execute <code>ipconfig /renew</code>, acompanhe os eventos e consulte novamente <code>ipconfig</code>.</li>
+                <li>Repita em Estacao-2 e compare endereço, máscara e gateway nas duas estações.</li>
+            </ol>
+            <details><summary>O que observar</summary><p>Os endereços das estações são diferentes. Ambas usam a máscara <code>255.255.255.0</code> e o gateway <code>10.10.0.1</code> definidos no cenário.</p></details>
+            <a class="action" href="index.html?lab=dhcp_lab">Praticar DHCP</a>
+        </section>
+        <section class="guide-section" id="observations" aria-labelledby="notes-title" hidden>
+            <p class="signal">05 / CADERNO LOCAL</p>
+            <h2 id="notes-title">O que você observou?</h2>
+            <p>Registre as conclusões de cada roteiro. O caderno não envia conteúdo e não altera a topologia.</p>
+            <div class="notes-grid">
+                <label for="note-nucleo">Núcleo e WAN<textarea id="note-nucleo" name="nucleo" rows="3"></textarea></label>
+                <label for="note-dual">Roteamento Dual-LAN<textarea id="note-dual" name="dual" rows="3"></textarea></label>
+                <label for="note-backbone">Backbone e rotas<textarea id="note-backbone" name="backbone" rows="3"></textarea></label>
+                <label for="note-dhcp">Servidor DHCP<textarea id="note-dhcp" name="dhcp" rows="3"></textarea></label>
+            </div>
+            <p id="notes-status" role="status"></p>
+            <div class="note-actions">
+                <button class="action" id="notes-download" type="button">Exportar texto</button>
+                <button class="action" id="notes-reset" type="button">Apagar anotações</button>
+            </div>
+            <dialog aria-labelledby="notes-reset-title">
+                <form method="dialog">
+                    <h3 id="notes-reset-title">Apagar anotações?</h3>
+                    <p>Isso remove as notas dos quatro roteiros deste navegador.</p>
+                    <div class="note-actions">
+                        <button class="action" value="cancel" autofocus>Cancelar</button>
+                        <button class="action primary" value="clear">Apagar</button>
+                    </div>
+                </form>
+            </dialog>
+        </section>
+    </main>
+    <footer class="rail wrap"><a href="introducao.html">Introdução</a><a href="acessibilidade.html">Acessibilidade</a></footer>
+</body>
+</html>

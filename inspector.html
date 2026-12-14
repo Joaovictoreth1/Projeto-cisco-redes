@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="O inspetor descreve o que o motor do SwitchLab simulou. Ele não captura o tráfego da sua rede.">
+    <title>Ler uma PDU — SwitchLab</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/archive.css">
+</head>
+<body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="rail wrap">
+        <a class="wordmark" href="introducao.html">SWITCHLAB</a>
+        <nav aria-label="Navegação principal">
+            <a href="laboratorios.html">Roteiros</a>
+            <a href="comandos.html">Comandos</a>
+            <a href="index.html">Bancada</a>
+        </nav>
+    </header>
+    <main id="conteudo" class="wrap guide" tabindex="-1">
+        <p class="signal">SWITCHLAB / GUIA</p>
+        <h1>Ler uma PDU</h1>
+        <p class="guide-lead">O inspetor descreve o que o motor do SwitchLab simulou. Ele não captura o tráfego da sua rede.</p>
+        <section class="guide-section" aria-labelledby="open">
+            <p class="signal">01 / DE ONDE VEM O EVENTO</p>
+            <h2 id="open">Do mapa ao registro</h2>
+            <ol>
+                <li>Abra o <a href="index.html?lab=default">Núcleo e WAN</a>.</li>
+                <li>Ative o painel de eventos e teste a conectividade entre Host-01 e Srv-Web.</li>
+                <li>Selecione um evento para ver o protocolo e os campos que o simulador disponibiliza.</li>
+            </ol>
+            <p>O controle de velocidade altera o ritmo da animação, não o conteúdo dos registros. O inspetor continua disponível depois que o pacote deixa o mapa.</p>
+        </section>
+        <section class="guide-section" aria-labelledby="levels">
+            <p class="signal">02 / CAMPOS</p>
+            <h2 id="levels">O que muda em cada camada</h2>
+            <dl class="reading-grid">
+                <div><dt>Física</dt><dd>Relacione o evento ao meio mostrado no enlace. Um cabo que aparece no mapa não implica que a interface esteja ativa.</dd></div>
+                <div><dt>Enlace · Ethernet II</dt><dd>Em uma rede, endereços MAC identificam o trecho local. O resumo de um ICMP Echo na bancada não mostra um quadro separado para cada salto.</dd></div>
+                <div><dt>Rede · IPv4</dt><dd>Leia endereços IP como origem e destino da comunicação. O endereço de um próximo salto não substitui o destino final.</dd></div>
+                <div><dt>Protocolo e detalhes</dt><dd>Confira o tipo do evento e a mensagem. Nem todo registro contém todos os campos de um pacote; o painel é didático, não um decodificador completo.</dd></div>
+            </dl>
+        </section>
+        <section class="guide-section" aria-labelledby="compare">
+            <p class="signal">03 / LEITURA</p>
+            <h2 id="compare">Compare dois registros</h2>
+            <details><summary>ARP e ICMP</summary><p>ARP resolve o endereço de enlace de um vizinho IPv4; ICMP Echo testa a comunicação IP. Uma execução pode conter eventos dos dois tipos.</p></details>
+            <details><summary>Solicitação e resposta</summary><p>Leia a origem e o destino no resumo. Para um ICMP Echo bem-sucedido, os detalhes mencionam os tipos de solicitação e resposta juntos.</p></details>
+            <details><summary>Conectividade e configuração</summary><p>Se o caminho não se completar, confira enlace, estado administrativo, endereço, máscara e rota antes de repetir o teste.</p></details>
+        </section>
+    </main>
+    <footer class="rail wrap"><a href="introducao.html">Introdução</a><a href="acessibilidade.html">Acessibilidade</a></footer>
+</body>
+</html>

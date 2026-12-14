@@ -1,0 +1,87 @@
+:root {
+    color-scheme: dark;
+    --page: #101915;
+    --panel: #192a22;
+    --border: #53685e;
+    --ink: #ecf4ed;
+    --subtle: #c0cec5;
+    --signal: #a9efcc;
+    --mono: ui-monospace, monospace;
+    --margin: clamp(1rem, 4vw, 4rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-block: 1rem; }
+body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: var(--ink); background: var(--page); overflow-wrap: anywhere; }
+h1, h2, h3, p, figure { margin: 0; }
+a { color: var(--signal); text-underline-offset: .2em; }
+:focus-visible { outline: .16rem solid #f5c880; outline-offset: .2rem; }
+.wrap { width: min(80rem, 100% - 2 * var(--margin)); margin-inline: auto; }
+.skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip:focus { position: fixed; z-index: 1; top: 1rem; left: var(--margin); background: var(--panel); padding: .6rem; }
+.rail, .rail nav { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.15rem; }
+.rail { justify-content: space-between; padding-block: .85rem; border-bottom: 1px solid var(--border); }
+footer.rail { border-block: 1px solid var(--border) 0; }
+.wordmark { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); font: 800 1rem/1 var(--mono); text-decoration: none; }
+.signal, small { color: var(--signal); font: 700 .77rem/1.4 var(--mono); letter-spacing: .085em; }
+.opening { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 1rem 2rem; align-items: end; padding-block: clamp(2.5rem, 8vw, 7rem) clamp(1.5rem, 5vw, 4rem); }
+.opening > .signal { grid-column: 1 / -1; }
+.opening h1 { font-size: clamp(2.15rem, 8vw, 9rem); line-height: .94; letter-spacing: -.075em; }
+.opening h1 em { display: block; color: var(--signal); font-style: normal; }
+.opening-copy p, figcaption p, .chapter-title > p:last-child { color: var(--subtle); }
+.action { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: .35em .65em; border: 1px solid var(--border); background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.action:hover { border-color: var(--signal); }
+.action.primary, .action[aria-pressed="true"] { background: var(--signal); color: var(--page); }
+.opening-copy .action { margin-top: 1rem; }
+.plate { border: 1px solid var(--border); background: var(--panel); }
+.plate > header, figcaption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; padding: .7rem 1rem; }
+.rack-frame { position: relative; isolation: isolate; display: grid; place-items: center; aspect-ratio: 9 / 4; overflow: clip; background: radial-gradient(ellipse, #38574a, #15251d 75%); }
+.rack-frame img { display: block; width: 100%; height: auto; }
+#rack-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
+#rack-status:empty { display: none; }
+.chapters { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); gap: 1.5rem 3rem; padding-block: clamp(2.4rem, 7vw, 6rem); }
+.chapter-title { position: sticky; top: 1rem; align-self: start; }
+.chapter-title h2 { font-size: clamp(1.7rem, 4vw, 3.6rem); line-height: 1; margin-block: .6rem; letter-spacing: -.04em; }
+.chapter-grid { display: grid; gap: .65rem; list-style: none; padding: 0; margin: 0; }
+.chapter-grid a { display: grid; gap: .3rem; color: var(--ink); background: var(--panel); border: 1px solid var(--border); padding: 1rem; text-decoration: none; }
+.chapter-grid a:hover { border-color: var(--signal); }
+.chapter-grid strong { font-size: 1.3em; }
+.chapter-grid a > span { color: var(--subtle); }
+.guide { padding-block: clamp(2rem, 6vw, 5rem); }
+.guide h1 { font-size: clamp(2rem, 6vw, 5.4rem); line-height: 1; letter-spacing: -.05em; margin-block: .4em; }
+.guide-lead { max-width: 65ch; color: var(--subtle); }
+.guide-section { display: grid; gap: .7rem; padding-block: 1.7rem; margin-block: 1.2rem; border-top: 1px solid var(--border); }
+.guide-section > :is(p, ol, details) { max-width: 75ch; }
+.guide-section h2 { font-size: clamp(1.45rem, 3vw, 2.45rem); line-height: 1.1; }
+.guide-section .action { justify-self: start; }
+.guide-section ol { margin: 0; padding-inline-start: 1.5em; }
+.guide-section li + li { margin-top: .4em; }
+.guide-section details { border: 1px solid var(--border); background: var(--panel); padding: .7rem 1rem; }
+.guide-section summary { cursor: pointer; color: var(--signal); }
+.guide-section details p { margin-block-start: .5rem; color: var(--subtle); }
+.jump { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin-block: 1.5rem; }
+.reading-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .65rem; margin: 0; }
+.reading-grid > div { border: 1px solid var(--border); background: var(--panel); padding: .8rem; min-width: 0; }
+.reading-grid dt { font-weight: 750; color: var(--ink); }
+.reading-grid dd { margin: .35em 0 0; color: var(--subtle); }
+.reading-grid small { display: block; }
+#reference-search { display: grid; gap: .4rem; max-width: 34rem; }
+#reference-search input { min-width: 0; min-height: 44px; border: 1px solid var(--border); background: var(--panel); color: var(--ink); padding: .5rem; font: inherit; }
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .8rem; }
+.notes-grid label { display: grid; gap: .3rem; font-weight: 700; }
+.notes-grid textarea { width: 100%; min-width: 0; resize: vertical; padding: .6rem; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--border); }
+.note-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.action:disabled { opacity: .6; cursor: default; }
+#observations dialog { width: min(30rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1rem; color: var(--ink); background: var(--panel); border: 1px solid var(--border); }
+#observations dialog form { display: grid; gap: .7rem; }
+#observations dialog::backdrop { background: rgb(4 10 8 / .8); }
+@media (max-width: 45rem) {
+    .opening, .chapters { grid-template-columns: minmax(0, 1fr); }
+    .chapter-title { position: static; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .chapter-grid li { animation: chapter-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+        @keyframes chapter-in { from { opacity: .75; } }
+    }
+}

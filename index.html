@@ -23,6 +23,8 @@
     <meta name="twitter:description" content="Simulador interativo de redes Cisco no navegador com CLI, topologias, ping em tempo real e VLANs.">
 
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script type="module" src="assets/offline.js"></script>
     <meta name="theme-color" content="#13211f">
     <link rel="stylesheet" href="assets/utilities.css">
     <link rel="stylesheet" href="assets/icons.css">
@@ -274,7 +276,7 @@
     <header class="lab-header">
         <div class="lab-identity">
             <img src="assets/mark.svg" alt="" width="42" height="42">
-            <div><p class="lab-kicker">BANCADA / 01</p><h1>SwitchLab</h1></div>
+            <div><a class="lab-kicker" href="introducao.html">Guia da bancada</a><h1>SwitchLab</h1></div>
         </div>
         <div class="lab-preset">
             <label class="lab-kicker" for="preset-selector">Laboratório</label>
@@ -2819,7 +2821,10 @@
         // Inicialização
         ToolManager.set('pointer');
         CatalogManager.selectCategory('routers');
-        TopologyManager.loadPreset('default');
+        const presetSelector = document.getElementById('preset-selector');
+        const requestedPreset = new URLSearchParams(location.search).get('lab');
+        if ([...presetSelector.options].some(option => option.value === requestedPreset)) presetSelector.value = requestedPreset;
+        TopologyManager.loadPreset(presetSelector.value);
     </script>
 </body>
 </html>
