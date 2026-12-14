@@ -1,0 +1,14 @@
+{
+    "name": "switchlab",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "node --test tests/unit/*.test.js",
+        "test:e2e": "playwright test",
+        "check": "npm test && npm run test:e2e"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.59.1",
+        "axe-core": "4.11.1"
+    }
+}
