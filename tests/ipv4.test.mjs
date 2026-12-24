@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+
+const source = readFileSync(new URL('../ipv4.js', import.meta.url), 'utf8');
+const { maskPrefix, selectStaticRoute } = runInNewContext(`${source}\nIPv4`);
+const route = (dest, mask, nextHop) => ({ dest, mask, nextHop });
+
+test('interpreta máscaras IPv4 contíguas, inclusive /0 e /32', () => {
+    assert.equal(maskPrefix('0.0.0.0'), 0);
+    assert.equal(maskPrefix('255.255.255.255'), 32);
+    assert.equal(maskPrefix('255.255.254.0'), 23);
+    assert.equal(maskPrefix('255.0.255.0'), -1);
+    assert.equal(maskPrefix('255.255.256.0'), -1);
+});
+
+test('seleciona a rota mais específica mesmo se a rota padrão vier primeiro', () => {
+    const defaultRoute = route('0.0.0.0', '0.0.0.0', '10.0.0.1');
+    const subnet = route('192.168.0.0', '255.255.0.0', '10.0.0.2');
+    const host = route('192.168.4.2', '255.255.255.255', '10.0.0.3');
+    for (const routes of [[defaultRoute, subnet, host], [host, subnet, defaultRoute]]) {
+        assert.equal(selectStaticRoute('192.168.4.2', routes), host);
+        assert.equal(selectStaticRoute('192.168.4.3', routes), subnet);
+        assert.equal(selectStaticRoute('172.16.0.4', routes), defaultRoute);
+    }
+});
+
+test('ignora máscaras inválidas, redes desalinhadas e falso default', () => {
+    const routes = [
+        route('0.0.0.0', '255.0.0.0', '10.0.0.1'),
+        route('192.168.4.7', '255.255.255.0', '10.0.0.2'),
+        route('192.0.4.0', '255.0.255.0', '10.0.0.3'),
+        route('192.168.4.0', '255.255.255.0', '256.0.0.4'),
+    ];
+    assert.equal(selectStaticRoute('192.168.4.5', routes), undefined);
+    assert.equal(selectStaticRoute(null, routes), undefined);
+});

@@ -34,7 +34,7 @@
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <script>
-        tailwind.config = {
+        if (window.tailwind) window.tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
@@ -635,6 +635,7 @@
         <div class="flex-1 px-4 md:px-6 py-3 flex gap-3.5 md:gap-5 overflow-x-auto items-center bg-transparent relative z-10" id="equipment-list"></div>
     </footer>
 
+    <script src="ipv4.js"></script>
     <script>
         'use strict';
 
@@ -851,32 +852,18 @@
         // ==========================================
         const Utils = {
             generateMAC: () => "00:" + Array.from({length: 5}, () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase()).join(':'),
-            isValidIP: (ip) => {
-                if (!ip) return false;
-                const regex = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
-                return regex.test(ip.trim());
-            },
-            ipToLong: (ip) => {
-                if (!Utils.isValidIP(ip)) return 0;
-                return ip.split('.').reduce((acc, octet) => (acc << 8) + parseInt(octet, 10), 0) >>> 0;
-            },
+            isValidIP: IPv4.isValidIP,
+            ipToLong: IPv4.ipToLong,
             longToIp: (long) => [ (long >>> 24) & 255, (long >>> 16) & 255, (long >>> 8) & 255, long & 255 ].join('.'),
             isSameSubnet: (ip1, mask1, ip2, mask2) => {
-                if (!Utils.isValidIP(ip1) || !Utils.isValidIP(mask1) || !Utils.isValidIP(ip2) || !Utils.isValidIP(mask2)) return false;
+                if (!Utils.isValidIP(ip1) || !Utils.isValidIP(ip2) || IPv4.maskPrefix(mask1) < 0 || IPv4.maskPrefix(mask2) < 0) return false;
                 const m1 = Utils.ipToLong(mask1), m2 = Utils.ipToLong(mask2);
                 return (m1 === m2) && ((Utils.ipToLong(ip1) & m1) === (Utils.ipToLong(ip2) & m2));
             },
-            ipMatchesNetwork: (ip, netIp, mask) => {
-                if (!Utils.isValidIP(ip) || !Utils.isValidIP(netIp) || !Utils.isValidIP(mask)) return false;
-                const m = Utils.ipToLong(mask);
-                return (Utils.ipToLong(ip) & m) === (Utils.ipToLong(netIp) & m);
-            },
             getNetworkStr: (ip, mask) => {
-                if (!Utils.isValidIP(ip) || !Utils.isValidIP(mask)) return "Unconfigured";
-                let i = ip.split('.').map(Number), m = mask.split('.').map(Number);
-                let net = i.map((oct, idx) => oct & m[idx]).join('.');
-                let cidr = m.reduce((acc, val) => acc + val.toString(2).split('1').length - 1, 0);
-                return `${net}/${cidr}`;
+                const prefix = IPv4.maskPrefix(mask);
+                if (!Utils.isValidIP(ip) || prefix < 0) return "Unconfigured";
+                return `${Utils.longToIp(Utils.ipToLong(ip) & Utils.ipToLong(mask))}/${prefix}`;
             },
             calculateGravityCurve: (x1, y1, x2, y2) => {
                 const dx = x2 - x1, dy = y2 - y1;
@@ -1240,7 +1227,7 @@
                     dev.gateway = gw;
                 } else if (prop === 'ip' || prop === 'mask') {
                     let val = document.getElementById('prop-' + prop).value.trim();
-                    if (val && !Utils.isValidIP(val)) return Toast.show(`Endereço ${prop.toUpperCase()} inválido!`, 'error');
+                    if (val && !(prop === 'mask' ? IPv4.maskPrefix(val) >= 0 : Utils.isValidIP(val))) return Toast.show(`Endereço ${prop.toUpperCase()} inválido!`, 'error');
                     if (['pc', 'laptop', 'server'].includes(dev.typeStr)) dev.interfaces[0][prop] = val;
                     else if (['router', 'cloud'].includes(dev.typeStr)) {
                         const idx = document.getElementById('prop-interface-sel').value;
@@ -1312,7 +1299,7 @@
                 const mask = document.getElementById('dhcp-mask').value.trim();
                 const gateway = document.getElementById('dhcp-gw').value.trim();
 
-                if (enabled && (!Utils.isValidIP(startIp) || !Utils.isValidIP(mask))) {
+                if (enabled && (!Utils.isValidIP(startIp) || IPv4.maskPrefix(mask) < 0)) {
                     document.getElementById('dhcp-enabled').checked = false;
                     return Toast.show('Configure um IP Inicial e Máscara válidos antes de ativar o DHCP.', 'warning');
                 }
@@ -1333,7 +1320,7 @@
                 const mask = document.getElementById('route-mask').value.trim();
                 const nextHop = document.getElementById('route-nh').value.trim();
 
-                if (!Utils.isValidIP(dest) || !Utils.isValidIP(mask) || !Utils.isValidIP(nextHop)) {
+                if (!IPv4.selectStaticRoute(dest, [{ dest, mask, nextHop }])) {
                     return Toast.show('Preencha Rede, Máscara e Next-Hop válidos.', 'error');
                 }
                 State.activeDevice.staticRoutes.push({ dest, mask, nextHop });
@@ -1533,7 +1520,7 @@
                             }
                         }
                     } else if (fullCmd.startsWith('ip add') && dev.cliMode === 'if' && dev.typeStr === 'router') {
-                        if (Utils.isValidIP(args[2]) && Utils.isValidIP(args[3])) {
+                        if (Utils.isValidIP(args[2]) && IPv4.maskPrefix(args[3]) >= 0) {
                             dev.interfaces[dev.selectedIfIndex].ip = args[2];
                             dev.interfaces[dev.selectedIfIndex].mask = args[3];
                             NetworkEngine.updateDeviceDOM(dev);
@@ -1558,8 +1545,9 @@
                             HistoryManager.push();
                         }
                     } else if (fullCmd.startsWith('ip route') && dev.cliMode === 'config' && dev.typeStr === 'router') {
-                        if (Utils.isValidIP(args[2]) && Utils.isValidIP(args[3]) && Utils.isValidIP(args[4])) {
-                            dev.staticRoutes.push({ dest: args[2], mask: args[3], nextHop: args[4] });
+                        const route = { dest: args[2], mask: args[3], nextHop: args[4] };
+                        if (IPv4.selectStaticRoute(route.dest, [route])) {
+                            dev.staticRoutes.push(route);
                             HistoryManager.push();
                             if (State.activeDevice?.id === dev.id) PropertiesManager.renderStaticRoutes();
                         } else {
@@ -2126,12 +2114,7 @@
                         nextHopIp = currentL3.gateway;
                         if (!nextHopIp) return { success: false, error: "Network is unreachable (No Default Gateway).", path: fullPath, hops };
                     } else if (currentL3.typeStr === 'router') {
-                        const route = currentL3.staticRoutes.find(r => Utils.ipMatchesNetwork(targetIp, r.dest, r.mask));
-                        if (route) nextHopIp = route.nextHop;
-                        else {
-                            const defRoute = currentL3.staticRoutes.find(r => r.dest === '0.0.0.0');
-                            if (defRoute) nextHopIp = defRoute.nextHop;
-                        }
+                        nextHopIp = IPv4.selectStaticRoute(targetIp, currentL3.staticRoutes)?.nextHop;
                         if (!nextHopIp) {
                             const replyIp = currentL3.interfaces.find(i => i.ip)?.ip || currentL3.name;
                             return { success: false, error: `Reply from ${replyIp}: Destination net unreachable.`, path: fullPath, hops };

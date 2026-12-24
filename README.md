@@ -143,6 +143,7 @@ Ao disparar um teste de ping via ferramenta gráfica ou linha de comando:
 ## 🛠️ Como Executar Localmente
 
 Como o projeto é construído em tecnologias web puras (Vanilla HTML5 + JS), você não precisa compilar nada.
+O estilo completo usa Tailwind, fontes e ícones carregados por CDN.
 
 ### Opção 1: Abrir diretamente no navegador
 Basta dar um duplo clique no arquivo `index.html` ou arrastá-lo para dentro de qualquer navegador moderno (Chrome, Firefox, Edge, Opera).
@@ -163,6 +164,17 @@ Abra em seu navegador: `http://localhost:8080`
 npx serve .
 ```
 
+### Testar (Node.js 22+)
+
+```sh
+node --test tests/*.test.mjs
+```
+
+O roteador usa a rota estática com o prefixo IPv4 mais específico. Cadastre
+`0.0.0.0` com máscara `0.0.0.0` para o tráfego que não corresponder a outra
+rota. Máscaras não contíguas e destinos com bits de host ligados são rejeitados.
+O deploy no Pages usa **Settings → Pages → Source → GitHub Actions**.
+
 ---
 
 ## 📁 Estrutura do Projeto
@@ -176,7 +188,9 @@ redes reais em topologias compartilhadas.
 
 ```
 Projeto-cisco-redes/
-├── index.html                  # Aplicação completa (SPA autossuficiente)
+├── index.html                  # Interface e simulação de topologias
+├── ipv4.js                     # Regras de máscara e seleção de rota
+├── tests/                      # Testes unitários sem dependências
 ├── .github/
 │   └── workflows/
 │       └── deploy.yml          # Pipeline CI/CD de deploy no GitHub Pages
