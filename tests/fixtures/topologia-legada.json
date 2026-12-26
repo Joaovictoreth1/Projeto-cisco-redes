@@ -1,0 +1,44 @@
+{
+    "devices": [
+        {
+            "id": "dev_1",
+            "typeStr": "router",
+            "name": "R1",
+            "x": 1,
+            "y": 2,
+            "cliMode": "user",
+            "selectedIfIndex": 0,
+            "staticRoutes": [],
+            "arpTable": {},
+            "macTable": [],
+            "dhcpServer": {"enabled": false, "startIp": "", "mask": "255.255.255.0", "gateway": "", "leases": {}},
+            "cliOutput": ["SwitchLab IOS XE Software, Version 17.12.01 Enterprise"],
+            "interfaces": [
+                {"name": "GigabitEthernet0/0", "ip": "", "mask": "255.255.255.0", "mac": "00:5D:BF:2D:01:ED", "connectedTo": null, "adminUp": true},
+                {"name": "GigabitEthernet0/1", "ip": "", "mask": "255.255.255.0", "mac": "00:A1:00:DB:76:32", "connectedTo": null, "adminUp": true},
+                {"name": "GigabitEthernet0/2", "ip": "", "mask": "255.255.255.0", "mac": "00:7B:C9:B4:D8:5F", "connectedTo": null, "adminUp": true},
+                {"name": "GigabitEthernet0/3", "ip": "", "mask": "255.255.255.0", "mac": "00:25:9F:FC:8B:0E", "connectedTo": null, "adminUp": true}
+            ],
+            "prompt": "R1>"
+        },
+        {
+            "id": "dev_2",
+            "typeStr": "pc",
+            "name": "PC2",
+            "x": 5,
+            "y": 1,
+            "cliMode": "user",
+            "selectedIfIndex": 0,
+            "staticRoutes": [],
+            "arpTable": {},
+            "macTable": [],
+            "cliOutput": ["SwitchLab IOS XE Software, Version 17.12.01 Enterprise"],
+            "interfaces": [
+                {"name": "eth0", "ip": "", "mask": "255.255.255.0", "mac": "00:6D:E9:C0:30:1A", "connectedTo": null, "adminUp": true}
+            ],
+            "gateway": "",
+            "prompt": "user@pc2:~$ "
+        }
+    ],
+    "links": [{"id": "link_cabo", "sourceId": "dev_1", "targetId": "dev_2", "srcIntf": 0, "tgtIntf": 0, "type": "straight"}]
+}

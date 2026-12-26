@@ -27,4 +27,5 @@ yarn-error.log*
 dist/
 build/
 _site/
+node_modules/
 .cache/

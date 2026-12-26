@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/*.test.mjs
+      - run: node --test tests/ipv4.test.mjs tests/core.test.cjs
 
   deploy:
     if: github.event_name != 'pull_request'
@@ -42,7 +42,7 @@ jobs:
       - name: Prepare static files
         run: |
           mkdir _site
-          cp index.html ipv4.js _site/
+          cp index.html _site/
 
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3

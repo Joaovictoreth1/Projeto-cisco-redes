@@ -3,8 +3,16 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const source = readFileSync(new URL('../ipv4.js', import.meta.url), 'utf8');
-const { maskPrefix, selectStaticRoute } = runInNewContext(`${source}\nIPv4`);
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const source = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+    .map((match) => match[1])
+    .filter((body) => body.trim())
+    .at(-1);
+const element = { addEventListener() {} };
+const { prefix: maskPrefix, route: selectStaticRoute } = runInNewContext(
+    `${source}\n({ prefix: IPv4.prefix.bind(IPv4), route: IPv4.route.bind(IPv4) })`,
+    { document: { getElementById: () => element, addEventListener() {} }, window: { addEventListener() {} } }
+);
 const route = (dest, mask, nextHop) => ({ dest, mask, nextHop });
 
 test('interpreta máscaras IPv4 contíguas, inclusive /0 e /32', () => {
