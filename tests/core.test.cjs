@@ -74,6 +74,14 @@ test('DHCP ignora gateway, endereços ocupados e broadcast', () => {
     assert.equal(DHCP.offer({ ...pool, mask: '255.255.255.254' }, []), null);
 });
 
+test('DHCP não volta ao início da rede quando o intervalo configurado acaba', () => {
+    const { DHCP } = boot('index.html', names);
+    const pool = { startIp: '192.168.100.5', mask: '255.255.255.248', gateway: '192.168.100.1' };
+    assert.equal(DHCP.offer(pool, []), '192.168.100.5');
+    assert.equal(DHCP.offer(pool, ['192.168.100.5']), '192.168.100.6');
+    assert.equal(DHCP.offer(pool, ['192.168.100.5', '192.168.100.6']), null);
+});
+
 function topology() {
     const app = boot('index.html', names);
     const a = new app.EndDevice('pc', 'A', 1, 1);
