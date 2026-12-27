@@ -47,6 +47,10 @@ Simulador didático de redes em português, executado no navegador. Abra `index.
 | Terminal da estação | `ping <ip>`, `traceroute <ip>`, `arp -a`, `ipconfig /renew` |
 | Persistência | **Salvar/Carregar** no navegador ou **Exportar/Importar** JSON; **Ctrl+Z/Ctrl+Y** para desfazer/refazer |
 
+Ao verificar um trunk, compare a VLAN nativa e a lista de VLANs permitidas
+nos dois lados com `show interfaces trunk`. Uma VLAN nativa também deve
+estar permitida para que seus quadros atravessem a porta.
+
 ## Laboratórios guiados
 
 Abra **Guias**, carregue o cenário, cumpra os três objetivos e clique em **Verificar topologia atual**. As dicas podem ser abertas individualmente.
