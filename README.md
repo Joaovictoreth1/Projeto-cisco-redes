@@ -79,6 +79,10 @@ node tests/browser.test.cjs
 
 `CHROME` pode apontar para um executável já instalado; `DEMO_URL` aponta o teste para uma URL HTTP em vez do arquivo local. `CAPTURE=1` grava imagens em `docs/capturas/`. O roteiro Playwright carrega, configura, exercita e verifica os dez laboratórios. Também verifica importação/exportação, undo/redo, o diagnóstico e a ausência de erros JavaScript no console durante a execução.
 
+Para reproduzir uma falha do simulador sem o navegador, execute apenas
+`node --test tests/core.test.cjs`. Para isolar a seleção de rotas IPv4,
+execute `node --test tests/ipv4.test.mjs`.
+
 ## Publicar no GitHub Pages
 
 1. No GitHub, abra **Settings → Pages → Build and deployment → Source** e selecione **GitHub Actions**. Essa configuração precisa ser feita por alguém com acesso administrativo.
