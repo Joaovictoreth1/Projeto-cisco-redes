@@ -52,6 +52,13 @@ test('mantém a primeira rota quando duas rotas coincidem com o mesmo prefixo', 
     assert.equal(selectStaticRoute('192.168.4.2', [second, first]), second);
 });
 
+test('não trata uma rede de endereço zero com /32 como rota padrão', () => {
+    const zeroHost = route('0.0.0.0', '255.255.255.255', '10.0.0.1');
+    const fallback = route('0.0.0.0', '0.0.0.0', '10.0.0.2');
+    assert.equal(selectStaticRoute('0.0.0.0', [fallback, zeroHost]), zeroHost);
+    assert.equal(selectStaticRoute('0.0.0.1', [zeroHost, fallback]), fallback);
+});
+
 test('mantém a cobertura de uma rota host no maior endereço IPv4', () => {
     const network = route('255.255.255.252', '255.255.255.252', '10.0.0.1');
     const host = route('255.255.255.255', '255.255.255.255', '10.0.0.2');
