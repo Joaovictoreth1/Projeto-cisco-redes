@@ -45,6 +45,13 @@ test('ignora máscaras inválidas, redes desalinhadas e falso default', () => {
     assert.equal(selectStaticRoute(null, routes), undefined);
 });
 
+test('mantém a primeira rota quando duas rotas coincidem com o mesmo prefixo', () => {
+    const first = route('192.168.4.0', '255.255.255.0', '10.0.0.1');
+    const second = route('192.168.4.0', '255.255.255.0', '10.0.0.2');
+    assert.equal(selectStaticRoute('192.168.4.2', [first, second]), first);
+    assert.equal(selectStaticRoute('192.168.4.2', [second, first]), second);
+});
+
 test('mantém a cobertura de uma rota host no maior endereço IPv4', () => {
     const network = route('255.255.255.252', '255.255.255.252', '10.0.0.1');
     const host = route('255.255.255.255', '255.255.255.255', '10.0.0.2');
