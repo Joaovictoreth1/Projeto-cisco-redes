@@ -175,6 +175,15 @@ test('lista 802.1Q agrupa faixas e rejeita VLANs inválidas', () => {
     assert.equal(Dot1Q.receive(sw, { vlan: 20 }, 20), undefined);
 });
 
+test('trunk com lista none não transporta nem a VLAN nativa', () => {
+    const { Dot1Q, sw } = topology();
+    sw.vlans[10] = 'ALUNOS';
+    const trunk = { mode: 'trunk', nativeVlan: 10, allowed: Dot1Q.list('none') };
+    assert.equal(Dot1Q.format(trunk.allowed), 'none');
+    assert.equal(Dot1Q.wire(sw, trunk, 10), undefined);
+    assert.equal(Dot1Q.receive(sw, trunk, null), undefined);
+});
+
 test('ACL com eq em origem e destino distingue TCP/UDP, portas e valores inválidos', () => {
     const { AccessLists, TopologySchema, router, State } = topology();
     const permit = AccessLists.parse('110', 'permit tcp any eq 53000 host 192.168.20.2 eq www'.split(' '));
