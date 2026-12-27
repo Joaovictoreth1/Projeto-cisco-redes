@@ -64,6 +64,10 @@ Abra **Guias**, carregue o cenário, cumpra os três objetivos e clique em **Ver
 | RIPv2 em três roteadores | Duas rodadas para aprender a LAN remota, sem rotas estáticas |
 | STP | Eleição da raiz, uma porta alternada bloqueada e recuperação após desligar um enlace |
 
+Ao comparar rotas estáticas, consulte `show ip route <IPv4>` para o destino
+do teste. Quando mais de uma rota se aplica, o próximo salto mostrado é o
+da rota com o prefixo mais específico.
+
 Use **Diagnóstico** para seguir decisões de ida e volta (rotas, tags, ACL e PAT) sem gravar traduções ou gerar tráfego. As outras abas exibem portas/STP, tabelas de rotas e sessões PAT. Configurações de trunk, subinterfaces, ACLs, serviços, PAT e RIP vão no JSON; traduções PAT são temporárias.
 
 ## Verificação
