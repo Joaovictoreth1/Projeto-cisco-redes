@@ -44,3 +44,10 @@ test('ignora máscaras inválidas, redes desalinhadas e falso default', () => {
     assert.equal(selectStaticRoute('192.168.4.5', routes), undefined);
     assert.equal(selectStaticRoute(null, routes), undefined);
 });
+
+test('mantém a cobertura de uma rota host no maior endereço IPv4', () => {
+    const network = route('255.255.255.252', '255.255.255.252', '10.0.0.1');
+    const host = route('255.255.255.255', '255.255.255.255', '10.0.0.2');
+    assert.equal(selectStaticRoute('255.255.255.255', [network, host]), host);
+    assert.equal(selectStaticRoute('255.255.255.254', [network, host]), network);
+});
