@@ -9,7 +9,7 @@ Thumbs.db
 desktop.ini
 
 # IDE & Editors
-.vscode/
+.vscode/123
 .idea/
 *.sublime-project
 *.sublime-workspace
